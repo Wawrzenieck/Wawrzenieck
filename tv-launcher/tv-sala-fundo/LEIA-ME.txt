@@ -1,0 +1,2 @@
+natal-bg.jpg = fundo da tela de Natal; natal-weather.png = icone do clima.
+Para mandar para a TV: scripts\enviar-fundo-sala.bat

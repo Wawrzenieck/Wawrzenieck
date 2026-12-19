@@ -1,0 +1,2 @@
+Coloque aqui o freemytv.keystore (senha: freemytv).
+Ele assina os dois apps; sem ele, uma versao nova nao instala por cima da atual.

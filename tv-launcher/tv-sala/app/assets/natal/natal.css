@@ -1,0 +1,98 @@
+@font-face { font-family: "Inter"; src: url("../fonts/InterVariable.ttf") format("truetype"); font-weight: 100 900; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+*:focus { outline: none; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0a1630; color: #fff;
+  font-family: "Inter", sans-serif; cursor: none; user-select: none; -webkit-font-smoothing: antialiased; }
+
+/* The background: a picture of the scene (files/natal-bg.jpg, laid out like the reference) or, without one, a painted one. */
+#bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none; }
+.withbg #bg { display: block; }
+.withbg #scene, .withbg #twinkles, .withbg #wreath, .withbg #corner { display: none; }
+#scene, #snow { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#snow { z-index: 1; pointer-events: none; }
+#twinkles { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 1; pointer-events: none; }
+#twinkles span { position: absolute; border-radius: 50%; animation: tw 2.6s ease-in-out infinite; }
+@keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* MARK: - Header: clock, date, weather (the wreath is in the picture) */
+#wreath { position: absolute; left: 50px; top: 30px; width: 170px; height: 170px; z-index: 3; }
+#head { position: absolute; left: 238px; top: 44px; height: 140px; display: flex; align-items: center; z-index: 3; }
+#time { font-size: 94px; font-weight: 400; letter-spacing: -1px; line-height: 1; text-shadow: 0 4px 24px rgba(0, 10, 40, 0.6); }
+#date { font-size: 29px; font-weight: 400; margin-top: 2px; letter-spacing: 0.5px; color: #f2f5ff; text-shadow: 0 2px 10px rgba(0, 10, 40, 0.7); }
+#sep { width: 2px; height: 104px; margin: 0 28px; background: rgba(255, 255, 255, 0.45); }
+#wx { display: flex; align-items: center; }
+#wxicon { width: 92px; height: 92px; margin-right: 16px; filter: drop-shadow(0 4px 14px rgba(0, 20, 60, 0.6)); }
+#wxtemp { font-size: 46px; font-weight: 500; line-height: 1; text-shadow: 0 2px 10px rgba(0, 10, 40, 0.7); }
+#wxcity { font-size: 21px; color: rgba(240, 245, 255, 0.9); margin-top: 8px; white-space: nowrap; text-shadow: 0 2px 8px rgba(0, 10, 40, 0.8); }
+#corner { position: absolute; right: 70px; top: 70px; z-index: 3; display: flex; }
+#corner .ci { width: 58px; height: 58px; margin-left: 34px; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5)); }
+
+/* MARK: - Side menu: over the picture's own icons, only the highlight (and the hats) */
+#side { position: absolute; left: 0; top: 0; width: 285px; bottom: 0; z-index: 3;
+  background: linear-gradient(90deg, rgba(10, 20, 44, 0.92), rgba(12, 24, 52, 0.82)); }
+.withbg #side { background: none; }
+.m { position: absolute; left: 22px; width: 240px; height: 150px; border-radius: 26px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: rgba(230, 238, 255, 0.75); font-size: 27px; font-weight: 400;
+  transition: background 0.12s, box-shadow 0.12s; }
+.m:nth-child(1) { top: 282px; } .m:nth-child(2) { top: 432px; } .m:nth-child(3) { top: 580px; }
+.m:nth-child(4) { top: 722px; } .m:nth-child(5) { top: 872px; }
+.m svg { width: 86px; height: 86px; margin-bottom: 6px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4)); }
+.withbg .m > svg:first-child, .withbg .m span { visibility: hidden; }
+.m .mhat { position: absolute; width: 78px; height: 77px; margin: 0; visibility: visible !important; }
+.m.current::before { content: ""; position: absolute; left: -14px; top: 40px; width: 6px; height: 70px; border-radius: 3px; background: #ffd24a;
+  box-shadow: 0 0 12px rgba(255, 210, 74, 0.8); }
+.m.focused { background: rgba(255, 255, 255, 0.13); box-shadow: 0 0 0 3px rgba(255, 224, 138, 0.9), 0 0 30px rgba(255, 205, 90, 0.45); }
+
+/* MARK: - Rows and grids */
+#content { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 2; pointer-events: none; }
+.label { position: absolute; font-size: 29px; font-weight: 500; letter-spacing: 0.5px; color: #f2f5ff;
+  text-shadow: 0 2px 12px rgba(0, 10, 40, 0.85); white-space: nowrap; }
+.rowbox { position: absolute; left: 325px; right: 0; overflow: hidden; }
+.track { position: absolute; left: 20px; top: 0; height: 100%; will-change: transform; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Posters: a thin gold frame; focused, it grows and glows. */
+.p { position: absolute; top: 58px; width: 262px; height: 322px; border-radius: 14px; background: #13254a;
+  border: 4px solid #d6b25e; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5); will-change: transform; transition: transform 0.14s ease-out; }
+.p img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.p .t { position: absolute; left: 14px; right: 14px; top: 40%; text-align: center; font-size: 26px; font-weight: 700; color: #ffe7b0; }
+.p::after, .a::after, .card::after { content: ""; position: absolute; left: -8px; top: -8px; right: -8px; bottom: -8px; border-radius: 20px;
+  border: 4px solid #ffe08a; box-shadow: 0 0 34px 10px rgba(255, 205, 90, 0.7); opacity: 0; transition: opacity 0.14s ease-out; pointer-events: none; }
+.p.focused { transform: scale(1.08); z-index: 2; }
+.p.focused::after, .a.focused::after, .card.focused::after { opacity: 1; }
+.caption { position: absolute; left: 345px; top: 626px; font-size: 22px; color: rgba(240, 245, 255, 0.9); white-space: nowrap;
+  text-shadow: 0 2px 10px rgba(0, 10, 40, 0.95); }
+
+/* Apps: rounded icons wearing Santa hats. */
+.a { position: absolute; top: 44px; width: 136px; height: 136px; border-radius: 30px; background: #fff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); will-change: transform; transition: transform 0.14s ease-out; }
+.a img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 30px; }
+.a .hat { position: absolute; width: 100px; height: 84px; right: -24px; top: -44px; transform: rotate(14deg); z-index: 2;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); }
+.a.focused { transform: scale(1.12); z-index: 2; }
+.a::after { border-radius: 36px; }
+
+/* Cards (other sections). */
+.card { position: absolute; width: 400px; height: 220px; border-radius: 26px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; background: linear-gradient(150deg, rgba(40, 64, 120, 0.85), rgba(16, 30, 64, 0.9));
+  border: 2px solid rgba(214, 178, 94, 0.75); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  font-size: 28px; font-weight: 600; text-align: center; padding: 0 20px; will-change: transform; transition: transform 0.14s ease-out; }
+.card img { width: 86px; height: 86px; margin-bottom: 16px; border-radius: 20px; }
+.card small { display: block; font-size: 21px; font-weight: 400; color: rgba(235, 242, 255, 0.75); margin-top: 8px; }
+.card.focused { transform: scale(1.06); z-index: 2; }
+
+#toast { position: absolute; left: 50%; bottom: 40px; z-index: 9; transform: translate(-50%, 30px); padding: 16px 30px; border-radius: 40px;
+  background: rgba(10, 20, 44, 0.85); border: 2px solid rgba(214, 178, 94, 0.6); font-size: 24px; opacity: 0; transition: opacity 0.25s, transform 0.25s; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+.card.wide { width: 1100px; height: 322px; align-items: flex-start; text-align: left; padding: 0 54px; font-size: 34px; }
+.card.wide small { font-size: 26px; line-height: 1.5; margin-top: 14px; }
+
+/* The reference's own pictures (on the TV): the snow-capped hat on each app, and the weather icon with no text. */
+.a .cap { position: absolute; left: -13px; top: -37px; width: 176px; height: 176px; border-radius: 0; z-index: 2; pointer-events: none; }
+.refwx #wxicon { width: 104px; height: 104px; margin-right: 0; filter: none; }
+.refwx #wxtemp { font-size: 64px; font-weight: 400; margin-left: 14px; letter-spacing: -1px; }
+.refwx #wxcity { font-size: 32px; font-weight: 500; color: #f2f5ff; margin: 0 0 0 16px; letter-spacing: 0.5px; line-height: 1.15; }
+#wxcond, #wxhl { display: none; }
+.refwx #wxcond { display: block; font-size: 24px; color: rgba(240, 245, 255, 0.92); margin: 4px 0 0 16px; text-shadow: 0 2px 8px rgba(0, 10, 40, 0.8); }
+.refwx #wxhl { display: block; font-size: 22px; color: #ffe2a0; margin: 4px 0 0 16px; text-shadow: 0 2px 8px rgba(0, 10, 40, 0.8); white-space: nowrap; }

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, user-scalable=no">
+<title>Início</title>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<aside id="side">
+  <div id="clock">
+    <div id="time">--:--</div>
+    <div id="date"></div>
+  </div>
+  <nav id="menu" class="glass">
+    <button tabindex="-1" class="m f" data-sec="home"><img src="../symbols/home.png" alt="">Início</button>
+    <button tabindex="-1" class="m f" data-sec="apps"><img src="../symbols/apps.png" alt="">Apps</button>
+    <button tabindex="-1" class="m f" data-sec="movies"><img src="../symbols/play.png" alt="">Filmes e Séries</button>
+    <button tabindex="-1" class="m f" data-sec="live"><img src="../symbols/live_tv.png" alt="">TV ao Vivo</button>
+    <button tabindex="-1" class="m f" data-sec="games"><img src="../symbols/gamepad.png" alt="">Jogos</button>
+    <button tabindex="-1" class="m f" data-sec="music"><img src="../symbols/speaker.png" alt="">Música</button>
+    <button tabindex="-1" class="m f" data-sec="settings"><img src="../symbols/settings.png" alt="">Configurações</button>
+  </nav>
+  <div id="hint"><b>OK</b> abrir &nbsp;·&nbsp; <span class="dot"></span> segure <b>OK</b> para favoritar</div>
+</aside>
+
+<main id="panel" class="glass">
+  <h1 id="title">Início</h1>
+  <div id="content"></div>
+</main>
+
+<div id="toast"></div>
+<script src="glass.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+chaves/*.keystore
+*.keystore
+config.properties.local
+out/
+print-*.png
