@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+<title id="title">Thiago Oliveira — Wawrzenieck</title>
+<desc id="desc">Developer, product design and founder of AestheticsXart. An editorial banner in graphite and warm gold.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0c111b"/><stop offset="1" stop-color="#202637"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4d8a5"/><stop offset=".55" stop-color="#be9666"/><stop offset="1" stop-color="#88704e"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#c5a271" stop-opacity=".15"/><stop offset="1" stop-color="#c5a271" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#d2c4b4" stroke-opacity=".05"/></pattern>
+  <clipPath id="clip"><rect width="1200" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#clip)">
+<rect width="1200" height="300" fill="url(#bg)"/>
+<rect width="1200" height="300" fill="url(#grid)"/>
+<ellipse cx="1030" cy="148" rx="315" ry="230" fill="url(#glow)"/>
+<path d="M860 300L1105 0M920 300L1165 0M980 300L1225 0" stroke="#c5a271" stroke-opacity=".15" fill="none"/>
+<g transform="translate(1003 150)">
+<circle r="105" fill="none" stroke="#c5a271" stroke-opacity=".25"/>
+<circle r="83" fill="none" stroke="#c5a271" stroke-opacity=".4" stroke-dasharray="1 7"/>
+<path d="M0 -73L73 0 0 73 -73 0Z" fill="#111927" stroke="url(#accent)" stroke-width="2"/>
+<path d="M-23 -14L-40 0 -23 14M23 -14L40 0 23 14M10 -24L-10 24" fill="none" stroke="#e8d4a9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="0" cy="-105" r="4" fill="#e6c58d"/><circle cx="105" cy="0" r="3" fill="#e6c58d"/>
+</g>
+<rect x="50" y="43" width="40" height="3" rx="1.5" fill="#e6be86"/>
+<text x="50" y="80" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600" fill="#e5c392" letter-spacing="3">WAWRZENIECK  /  BRAZIL</text>
+<text x="48" y="152" font-family="Georgia,Times New Roman,serif" font-size="64" font-weight="400" fill="#f7f1e7">Thiago Oliveira</text>
+<text x="52" y="195" font-family="Arial,Helvetica,sans-serif" font-size="24" fill="#cbd1db">Developer · Product design · Entrepreneur</text>
+<path d="M52 226H699" stroke="#ffffff" stroke-opacity=".15"/>
+<text x="52" y="257" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#e5c392" letter-spacing="1.5">AESTHETICSXART</text>
+<text x="250" y="257" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="#a8b0bf">Art, technology &amp; digital experiences</text>
+</g>
+<rect x=".5" y=".5" width="1199" height="299" rx="16" fill="none" stroke="#d4b788" stroke-opacity=".23"/>
+</svg>
