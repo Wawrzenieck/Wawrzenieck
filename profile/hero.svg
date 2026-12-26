@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
 <title id="title">Thiago Oliveira — Wawrzenieck</title>
-<desc id="desc">Developer, product design and founder of AestheticsXart. An editorial banner in graphite and warm gold.</desc>
+<desc id="desc">Developer, product design and founder of e-commerce businesses. An editorial banner in graphite and warm gold.</desc>
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0c111b"/><stop offset="1" stop-color="#202637"/></linearGradient>
   <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4d8a5"/><stop offset=".55" stop-color="#be9666"/><stop offset="1" stop-color="#88704e"/></linearGradient>
@@ -25,8 +25,8 @@
 <text x="48" y="152" font-family="Georgia,Times New Roman,serif" font-size="64" font-weight="400" fill="#f7f1e7">Thiago Oliveira</text>
 <text x="52" y="195" font-family="Arial,Helvetica,sans-serif" font-size="24" fill="#cbd1db">Developer · Product design · Entrepreneur</text>
 <path d="M52 226H699" stroke="#ffffff" stroke-opacity=".15"/>
-<text x="52" y="257" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#e5c392" letter-spacing="1.5">AESTHETICSXART</text>
-<text x="250" y="257" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="#a8b0bf">Art, technology &amp; digital experiences</text>
+<text x="52" y="257" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#e5c392" letter-spacing="1.5">E-COMMERCE FOUNDER</text>
+<text x="308" y="257" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="#a8b0bf">Art, technology &amp; digital experiences</text>
 </g>
 <rect x=".5" y=".5" width="1199" height="299" rx="16" fill="none" stroke="#d4b788" stroke-opacity=".23"/>
 </svg>
