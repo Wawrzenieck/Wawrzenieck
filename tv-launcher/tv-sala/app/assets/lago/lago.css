@@ -51,7 +51,8 @@ body.p-amanhecer #time { background-image: linear-gradient(180deg, rgba(255, 250
 body.p-amanhecer #timewrap { filter: drop-shadow(0 6px 28px rgba(60, 40, 100, .50)) drop-shadow(0 1px 3px rgba(60, 40, 100, .35)); }
 #time { transition: filter 3s; }
 body:not(.p-noite) #date, body:not(.p-noite) #greet, body:not(.p-noite) #sub, body:not(.p-noite) #docklabel { text-shadow: 0 1px 3px rgba(0, 0, 0, .45), 0 2px 18px rgba(0, 0, 0, .40); }
-body:not(.p-noite) #sub { color: rgba(255, 255, 255, .85); }
+body:not(.p-noite) #sub { color: rgba(255, 255, 255, .92); }
+body:not(.p-noite) #sub .ref { color: #fff; }
 body:not(.p-noite) #wx, body:not(.p-noite) .tb { background: rgba(10, 30, 50, .28); }
 #colon { margin: 0 -.02em; transform: translateY(-.06em); animation: breathe 2s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
@@ -65,7 +66,14 @@ body.nofg #time, body.nofg #stars { -webkit-mask-image: linear-gradient(180deg, 
 /* MARK: - Top bar */
 #top { position: absolute; left: 72px; right: 72px; top: 52px; height: 84px; display: flex; align-items: center; justify-content: space-between; }
 #greet { font: 600 34px/1.1 "Outfit", sans-serif; color: var(--ink); text-shadow: 0 2px 14px rgba(0, 0, 0, .5); }
-#sub { font-size: 22px; color: var(--dim); margin-top: 6px; }
+#top { align-items: flex-start; }
+#hello { max-width: 900px; padding-top: 6px; }
+#sub { font-size: 22px; line-height: 1.4; color: rgba(255, 255, 255, .78); margin-top: 8px; text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
+#sub .msg { font-style: italic; }
+#sub .ref { display: inline-block; margin-left: 12px; font: 600 17px/1 "Outfit", sans-serif; letter-spacing: .06em;
+  color: var(--mint, #9ff5d5); opacity: .9; white-space: nowrap; }
+#sub.in { animation: msgin 1.2s ease both; }
+@keyframes msgin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 #right { display: flex; align-items: center; gap: 18px; }
 #wx { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 26px 0 18px; border-radius: 38px;
   background: var(--glass); border: 1.5px solid var(--rim); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 30px rgba(0, 0, 0, .25); }

@@ -74,10 +74,34 @@ function tick() {
   var day = DAYS[d.getDay()];
   $("#date").textContent = day.charAt(0).toUpperCase() + day.slice(1) + ", " + d.getDate() + " de " + MONTHS[d.getMonth()];
   $("#greet").textContent = h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  showMessage(d);
   setPeriod(period(d));
   setTimeout(tick, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 50);
 }
-var wxSub = "";
+/** The day's line from mensagens.js: a date's own, else one per day (one for resting at night). */
+var shownMsg = "";
+function showMessage(d) {
+  if (typeof MENSAGENS === "undefined") return;
+  var night = d.getHours() >= 21 || d.getHours() < 5;
+  var day = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(2000, 0, 1)) / 864e5);
+  var m = MENSAGENS_DATAS[pad(d.getDate()) + "/" + pad(d.getMonth() + 1)]
+    || (night ? MENSAGENS_NOITE[day % MENSAGENS_NOITE.length] : MENSAGENS[day % MENSAGENS.length]);
+  if (m[0] + m[1] === shownMsg) return;
+  shownMsg = m[0] + m[1];
+  var box = $("#sub");
+  box.innerHTML = "";
+  var t = document.createElement("span");
+  t.className = "msg";
+  t.textContent = m[1] ? "\u201C" + m[0] + "\u201D" : m[0];
+  box.appendChild(t);
+  if (m[1]) {
+    var r = document.createElement("span");
+    r.className = "ref";
+    r.textContent = m[1];
+    box.appendChild(r);
+  }
+  box.classList.remove("in"); void box.offsetWidth; box.classList.add("in");
+}
 window.onWeather = function () {
   var w = {};
   try { w = JSON.parse(bridge.weather()); } catch (e) {}
@@ -89,8 +113,6 @@ window.onWeather = function () {
   $("#wxtemp").textContent = w.main.temp;
   $("#wxcity").textContent = w.main.city + "/AL";
   $("#wxcond").textContent = w.main.cond + "  ·  " + w.main.min + " / " + w.main.max;
-  wxSub = w.second && w.second.ok ? w.second.city + " agora: " + w.second.temp + ", " + w.second.cond.toLowerCase() : "";
-  $("#sub").textContent = wxSub;
 };
 
 // MARK: - Apps
