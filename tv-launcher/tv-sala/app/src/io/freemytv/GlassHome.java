@@ -104,9 +104,13 @@ final class GlassHome {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
                 }
                 byte[] png = u.getPath().startsWith("/appicon/") ? squareIcon(u.getLastPathSegment())
+                        : u.getPath().startsWith("/logo/") ? logo(u.getLastPathSegment())
                         : u.getPath().startsWith("/icon/") ? icon(u.getLastPathSegment()) : null;
-                if (png == null) return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
-                return new WebResourceResponse("image/png", null, new ByteArrayInputStream(png));
+                // The page reads the logos' colors from a canvas: they come from another origin than file://.
+                Map<String, String> cors = new HashMap<>();
+                cors.put("Access-Control-Allow-Origin", "*");
+                if (png == null) return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", cors, null);
+                return new WebResourceResponse("image/png", null, 200, "OK", cors, new ByteArrayInputStream(png));
             }
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
@@ -169,6 +173,21 @@ final class GlassHome {
         b.compress(Bitmap.CompressFormat.PNG, 100, out);
         byte[] png = out.toByteArray();
         icons.put(id, png);
+        return png;
+    }
+
+    /** The app's logo lifted from its TV art (Lago's cards), or null without TV art. */
+    private byte[] logo(String pkg) {
+        String k = "logo:" + pkg;
+        byte[] cached = icons.get(k);
+        if (cached != null) return cached;
+        if (HomeApps.launchIntent(activity.getPackageManager(), pkg) == null) return null;
+        Bitmap b = HomeApps.lagoLogo(activity, pkg);
+        if (b == null) return null;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.PNG, 100, out);
+        byte[] png = out.toByteArray();
+        icons.put(k, png);
         return png;
     }
 
@@ -339,7 +358,8 @@ final class GlassHome {
                     } catch (PackageManager.NameNotFoundException ignored) {
                     }
                     out.put(new JSONObject().put("id", id).put("kind", "app").put("label", app[1]).put("pkg", pkg)
-                            .put("cat", category(activity, pkg)).put("system", system));
+                            .put("cat", category(activity, pkg)).put("system", system)
+                            .put("color", String.format("#%06X", HomeApps.brandColor(activity, pkg) & 0xFFFFFF)));
                 }
                 int n = 0;
                 for (HomeApps.Item it : HomeApps.allInputs(activity)) {

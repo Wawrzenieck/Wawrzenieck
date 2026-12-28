@@ -813,7 +813,86 @@ final class HomeApps {
         return intent != null ? intent : pm.getLaunchIntentForPackage(pkg);
     }
 
-    // MARK: - Colored logos (shelf)
+    // MARK: - The Lago home's app cards
+
+    private static final Map<String, Integer> BRAND_COLORS = new HashMap<>();   // pkg + update time → color
+
+    /**
+     * The app's brand color for its card on the Lago home: SHELF's, else the most vivid color of its TV art (or of its
+     * icon, without one). Cached per app version.
+     */
+    static int brandColor(Context c, String pkg) {
+        String[] d = known(pkg);
+        if (d != null) return 0xFF000000 | Integer.parseInt(d[3], 16);
+        long updated = 0;
+        try {
+            updated = c.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime;
+        } catch (PackageManager.NameNotFoundException ignored) {
+        }
+        String k = pkg + "@" + updated;
+        synchronized (BRAND_COLORS) {
+            Integer cached = BRAND_COLORS.get(k);
+            if (cached != null) return cached;
+        }
+        Drawable art = bannerDrawable(c, pkg);
+        if (art == null) {
+            try {
+                art = c.getPackageManager().getApplicationIcon(pkg);
+            } catch (PackageManager.NameNotFoundException ignored) {
+            }
+        }
+        int color = art == null ? 0xFF2B2E3A : vivid(art);
+        synchronized (BRAND_COLORS) {
+            BRAND_COLORS.put(k, color);
+        }
+        return color;
+    }
+
+    /** The average of the art's colors, weighted by how vivid each is; grey art gives a slate. */
+    private static int vivid(Drawable d) {
+        final int w = 48, h = 27;
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        try {
+            d.setBounds(0, 0, w, h);
+            d.draw(new Canvas(b));
+        } catch (RuntimeException e) {
+            b.recycle();
+            return 0xFF2B2E3A;
+        }
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        b.recycle();
+        float[] hsv = new float[3];
+        double r = 0, g = 0, bl = 0, total = 0;
+        for (int p : px) {
+            if ((p >>> 24) < 128) continue;
+            android.graphics.Color.colorToHSV(p, hsv);
+            double weight = hsv[1] * hsv[1] * hsv[2];
+            r += ((p >> 16) & 255) * weight;
+            g += ((p >> 8) & 255) * weight;
+            bl += (p & 255) * weight;
+            total += weight;
+        }
+        if (total < px.length * 0.02) return 0xFF2B2E3A;
+        int color = android.graphics.Color.rgb((int) (r / total), (int) (g / total), (int) (bl / total));
+        android.graphics.Color.colorToHSV(color, hsv);
+        hsv[1] = Math.min(1f, hsv[1] * 1.15f);
+        hsv[2] = Math.max(0.45f, hsv[2]);   // a card dark enough to vanish on the night lake reads as no color
+        return android.graphics.Color.HSVToColor(hsv);
+    }
+
+    /**
+     * The app's logo without background, lifted from its TV art as on the shelf (saved in the cache), for the Lago
+     * card; null when the app has no TV art (the card shows its icon). A white logo that SHELF tints with its
+     * background is kept white: the card is the brand color.
+     */
+    static Bitmap lagoLogo(Context c, String pkg) {
+        String[] d = known(pkg);
+        boolean tint = d != null && d[4].equals("tint");
+        String key = d == null ? "lago-" + pkg : tint ? d[0] + "-white" : d[0];
+        return shelfLogo(c, key, pkg, d == null || tint ? "" : d[4], true);
+    }
+
 
     /** Bump when the way logos are lifted changes (the ones saved on disk are redone). */
     private static final int LOGO_VERSION = 3;

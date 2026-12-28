@@ -341,3 +341,34 @@ body.wxopen #clock { opacity: 0; }
 .sunpath .sundot { fill: #ffd25e; filter: drop-shadow(0 0 10px rgba(255, 210, 94, .9)); animation: glow 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .sunpath text { fill: rgba(214, 240, 232, .7); font: 500 16px "Inter", sans-serif; }
 .sunpath .nt { fill: rgba(232, 255, 247, .85); font: 500 20px "Outfit", sans-serif; }
+
+/* MARK: - App cards: logo, name and brand color, with depth */
+
+.tile.card { border-color: rgba(255, 255, 255, .24);
+  background: radial-gradient(120% 95% at 18% 0%, rgba(255, 255, 255, .30), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(155deg, var(--b1), var(--b) 46%, var(--b2));
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 -12px 20px -8px rgba(0, 0, 0, .38), inset 0 0 0 1px rgba(0, 0, 0, .12),
+    0 8px 18px rgba(0, 0, 0, .32); }
+/* A colored logo: a dark card, lit from below by the brand, with a brand-colored lower edge. */
+.tile.card.dark { border-color: rgba(255, 255, 255, .16);
+  background: radial-gradient(130% 105% at 50% 125%, var(--glow), rgba(0, 0, 0, 0) 62%),
+    radial-gradient(120% 95% at 18% 0%, rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 55%), linear-gradient(160deg, #2e313b, #111216);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .32), inset 0 -2px 0 var(--glow), inset 0 -14px 22px -10px rgba(0, 0, 0, .4), 0 8px 18px rgba(0, 0, 0, .34); }
+.tile.card .face { position: absolute; left: 0; right: 0; top: 0; bottom: 30px; display: flex; align-items: center; justify-content: center;
+  transition: transform .32s cubic-bezier(.3, 1.4, .5, 1); }
+.tile.card.wordmark .face { bottom: 0; }
+.tile.card .logo { max-width: 66%; max-height: 58%; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .38)); }
+.tile.card.wordmark .logo { max-width: 74%; max-height: 46%; }
+.tile.card.brand .logo { filter: brightness(0) invert(1) drop-shadow(0 3px 6px rgba(0, 0, 0, .35)); }
+.tile.card .appico { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 6px 14px rgba(0, 0, 0, .42), 0 0 0 1px rgba(255, 255, 255, .18); }
+#sheetgrid .tile.card .appico { width: 76px; height: 76px; border-radius: 19px; }
+.tile.card .nm { display: block; bottom: 9px; font: 600 17px/1 "Outfit", sans-serif; letter-spacing: .02em; color: rgba(255, 255, 255, .92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 12px; }
+#sheetgrid .tile.card .nm { font-size: 19px; bottom: 11px; }
+.tile.card.wordmark .nm { display: none; }
+/* Depth: the logo floats above its card, so in focus it rises a little more than the card does. */
+.tile.card:after { opacity: .38; }
+.tile.card.on:after { opacity: 1; }
+.tile.card.on .face { transform: translateY(-3px) scale(1.07); }
+.tile.card.on { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .6), inset 0 -12px 20px -8px rgba(0, 0, 0, .3), 0 18px 34px rgba(0, 0, 0, .45), 0 0 42px var(--glow); }
+#sheetgrid .tile.card.on { box-shadow: 0 0 0 3px rgba(255, 255, 255, .75), 0 18px 36px rgba(0, 0, 0, .5), 0 0 46px var(--glow); }

@@ -136,26 +136,69 @@ function dockApps() {
 }
 function byName(a, b) { return a.label.localeCompare(b.label, "pt"); }
 function iconUrl(it) { return window.TV ? "https://tv.local/icon/" + encodeURIComponent(it.id) : mockIcon(it); }
-function appIconUrl(pkg) { return window.TV ? "https://tv.local/appicon/" + encodeURIComponent(pkg) : null; }
+function appIconUrl(pkg) { return window.TV ? "https://tv.local/appicon/" + encodeURIComponent(pkg) : mockIcon({ id: "app-" + pkg, label: "▶" }); }
 
 var SYM = { apps: "../symbols/apps.png", live: "../symbols/live_tv.png", input: "../symbols/hdmi.png", setting: "../symbols/settings.png" };
 
-/** A tile: the app's TV banner; without one (a phone app), its icon and name on glass. */
+function logoUrl(it) { return window.TV ? "https://tv.local/logo/" + encodeURIComponent(it.pkg) : mockLogo(it); }
+
+/** "#rrggbb" mixed with white (k > 0) or black (k < 0). */
+function shade(hex, k) {
+  var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255];
+  return "rgb(" + c.map(function (v) { return Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); }).join(",") + ")";
+}
+function alpha(hex, a) { var n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
+
+/**
+ * The logo's look: a colored logo (Netflix's red, Spotify's green) stays in its colors on a dark card lit by the brand
+ * from below; a white one goes on the brand color itself. A wide logo is the name already.
+ */
+function lookOf(t, img) {
+  if (img.naturalWidth > img.naturalHeight * 2.3) t.classList.add("wordmark");
+  var colored = true;
+  try {
+    var w = 64, h = Math.max(1, Math.round(64 * img.naturalHeight / img.naturalWidth)), c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var g = c.getContext("2d");
+    g.drawImage(img, 0, 0, w, h);
+    var px = g.getImageData(0, 0, w, h).data, ink = 0, sat = 0;
+    for (var i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 128) continue;
+      var mx = Math.max(px[i], px[i + 1], px[i + 2]), mn = Math.min(px[i], px[i + 1], px[i + 2]);
+      ink++; sat += mx ? (mx - mn) / mx : 0;
+    }
+    colored = ink > 0 && sat / ink > 0.35;
+  } catch (e) {}
+  t.classList.add(colored ? "dark" : "brand");
+}
+
+/** An app's card: its logo, its name and its brand color, with depth; a symbol on clear glass for the rest. */
 function tile(it) {
   var t = el("div", "tile");
   t.dataset.label = it.label;
   if (it.kind === "app") {
-    var img = el("img", "banner");
-    img.onload = function () {
-      // A square picture is the app's icon, not a TV banner: show it small, with the name.
-      if (img.naturalWidth && img.naturalWidth < img.naturalHeight * 1.3) {
-        t.classList.add("plain"); img.className = "ico"; nm.style.display = "";
-      }
+    var color = /^#[0-9a-f]{6}$/i.test(it.color || "") ? it.color : "#2b2e3a";
+    t.classList.add("card");
+    t.style.setProperty("--b", color);
+    t.style.setProperty("--b1", shade(color, .22));
+    t.style.setProperty("--b2", shade(color, -.5));
+    t.style.setProperty("--glow", alpha(color, .6));
+    var face = el("div", "face"), img = el("img", "logo"), nm = el("div", "nm");
+    nm.textContent = it.label;
+    img.crossOrigin = "anonymous";
+    img.onload = function () { if (!t.classList.contains("icon")) lookOf(t, img); };
+    img.onerror = function () {
+      // No TV art to lift a logo from: the app's own icon, with the name.
+      var u = appIconUrl(it.pkg);
+      if (t.classList.contains("icon") || !u) { t.classList.add("icon", "noart"); img.remove(); return; }
+      t.classList.add("icon");
+      img.className = "appico";
+      img.src = u;
     };
-    img.onerror = function () { t.classList.add("plain"); img.className = "ico"; var u = appIconUrl(it.pkg); if (u && img.src !== u) img.src = u; };
-    img.src = iconUrl(it);
-    t.appendChild(img);
-    var nm = el("div", "nm"); nm.textContent = it.label; t.appendChild(nm);
+    img.src = logoUrl(it);
+    face.appendChild(img);
+    t.appendChild(face);
+    t.appendChild(nm);
   } else {
     t.classList.add("sym", "plain");
     var s = el("img"); s.src = SYM[it.kind] || SYM.setting; t.appendChild(s);
@@ -353,10 +396,10 @@ setInterval(function () { bridge.refresh(); onWeather(); }, 10 * 60000);
 function mockBridge() {
   var a = [["com.world.youcinetv", "YouCine", "#e50914"], ["com.google.android.youtube.tv", "YouTube", "#ff0033"],
     ["com.stremio.one", "Stremio", "#7b5bf5"], ["org.smarttube.stable", "SmartTube", "#d32f2f"],
-    ["com.netflix.ninja", "Netflix", "#000"], ["com.spotify.tv.android", "Spotify", "#1db954"],
+    ["com.netflix.ninja", "Netflix", "#E50914"], ["com.spotify.tv.android", "Spotify", "#1db954"],
     ["com.vradio.tv", "VRadio", "#ff7a00"], ["com.android.vending", "Play Store", "#01875f"]];
   window.__colors = {};
-  var it = a.map(function (x) { window.__colors["app-" + x[0]] = x[2]; return { id: "app-" + x[0], kind: "app", label: x[1], pkg: x[0], system: false }; });
+  var it = a.map(function (x) { window.__colors["app-" + x[0]] = x[2]; return { id: "app-" + x[0], kind: "app", label: x[1], pkg: x[0], system: false, color: x[2] }; });
   it.push({ id: "in-0", kind: "input", label: "HDMI 1" }, { id: "set-home", kind: "setting", label: "Ajustes do Free My TV" }, { id: "set-tv", kind: "setting", label: "Ajustes da TV" });
   return {
     items: function () { return JSON.stringify(it); },
@@ -383,6 +426,25 @@ function mockCity(name, t, cond, icon, seed) {
   }
   return { ok: true, city: name, temp: t + "°", cond: cond, icon: icon, min: "22°", max: "31°", sunrise: "05:14", sunset: "17:42",
     feels: (t + 2) + "°", humidity: "74", wind: "14", week: week, next: next };
+}
+/** A stand-in logo (no TV here): a colored wordmark, a white wordmark or a white symbol, to try each look. */
+function mockLogo(it) {
+  var red = it.label === "Netflix" || it.label === "YouTube", green = it.label === "Spotify";
+  if (it.label === "Play Store") return "missing.png";
+  var c = document.createElement("canvas"), g = c.getContext("2d"), wide = it.label !== "Stremio" && it.label !== "VRadio";
+  c.width = wide ? 360 : 160; c.height = 140;
+  g.fillStyle = red ? "#E50914" : green ? "#1ED760" : "#fff";
+  if (wide) {
+    g.font = "800 92px Outfit, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    var w = g.measureText(it.label.toUpperCase()).width; c.width = Math.ceil(w) + 8; g = c.getContext("2d");
+    g.fillStyle = red ? "#E50914" : green ? "#1ED760" : "#fff";
+    g.font = "800 92px Outfit, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(it.label.toUpperCase(), c.width / 2, 74);
+  } else {
+    g.beginPath(); g.arc(80, 70, 62, 0, 7); g.fill();
+    g.globalCompositeOperation = "destination-out";
+    g.beginPath(); g.moveTo(62, 40); g.lineTo(108, 70); g.lineTo(62, 100); g.fill();
+  }
+  return c.toDataURL();
 }
 function mockIcon(it) {
   var c = document.createElement("canvas"); c.width = 320; c.height = 180;
