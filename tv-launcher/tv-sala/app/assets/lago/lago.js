@@ -8,25 +8,46 @@ function el(tag, cls) { var e = document.createElement(tag); if (cls) e.classNam
 
 // MARK: - Scene
 
-var fg = $("#fg"), bg = $("#bg");
-bg.onload = function () { bg.classList.add("ok"); };
-bg.onerror = function () { document.body.style.background = "radial-gradient(120% 90% at 50% 100%, #0f4a3e 0%, #071a1e 45%, #04090c 100%)"; };
-fg.onload = function () { fg.classList.add("ok"); document.body.classList.remove("nofg"); };
-fg.onerror = function () { document.body.classList.add("nofg"); };
-if (!(fg.complete && fg.naturalWidth)) document.body.classList.add("nofg"); else fg.classList.add("ok");
-if (bg.complete && bg.naturalWidth) bg.classList.add("ok");
-// A picture of their own (pushed to the app's files) wins over the bundled lake.
-if (window.TV) {
-  var own = new Image();
-  own.onload = function () {
-    bg.src = own.src;
-    var ownFg = new Image();
-    ownFg.onload = function () { fg.src = ownFg.src; };
-    ownFg.onerror = function () { fg.removeAttribute("src"); fg.classList.remove("ok"); document.body.classList.add("nofg"); };
-    ownFg.src = "https://tv.local/file/natal-lago-fg.png";
-  };
-  own.src = "https://tv.local/file/natal-lago-bg.jpg";
+/** The lake at four times of day; each has its rocks cut out, drawn over the clock. */
+var PERIODS = ["amanhecer", "dia", "pordosol", "noite"];
+var bgs = document.querySelectorAll(".bgl"), fgs = document.querySelectorAll(".fgl"), shown = null, front = 0;
+var sun = { rise: 5 * 60 + 15, set: 17 * 60 + 40 };   // Murici in summer, until the forecast says
+var forced = (location.search.match(/[?&]p=(\w+)/) || [])[1];
+
+function minutes(t) {
+  var m = /(\d{1,2}):(\d{2})/.exec(t || "");
+  if (!m) return null;
+  var h = +m[1] % 12 + (/p\.?\s*m/i.test(t) ? 12 : /a\.?\s*m/i.test(t) ? 0 : +m[1] >= 12 ? 12 : 0);
+  return h * 60 + +m[2];
 }
+function period(d) {
+  if (forced && PERIODS.indexOf(forced) >= 0) return forced;
+  var m = d.getHours() * 60 + d.getMinutes();
+  if (m >= sun.rise - 40 && m < sun.rise + 80) return "amanhecer";
+  if (m >= sun.rise + 80 && m < sun.set - 80) return "dia";
+  if (m >= sun.set - 80 && m < sun.set + 30) return "pordosol";
+  return "noite";
+}
+function setPeriod(p) {
+  if (p === shown) return;
+  shown = p;
+  PERIODS.forEach(function (x) { document.body.classList.toggle("p-" + x, x === p); });
+  var next = 1 - front, b = bgs[next], f = fgs[next], loaded = 0;
+  function both() {
+    if (++loaded < 2 || shown !== p) return;
+    b.classList.add("ok"); f.classList.add("ok");
+    bgs[front].classList.remove("ok"); fgs[front].classList.remove("ok");
+    front = next;
+    document.body.classList.remove("nofg");
+  }
+  b.onload = both; f.onload = both;
+  f.onerror = function () { document.body.classList.add("nofg"); both(); };
+  b.onerror = function () { if (p !== "noite") { shown = null; setPeriod("noite"); } };
+  b.src = "bg-" + p + ".jpg";
+  f.src = "fg-" + p + ".png";
+}
+document.body.classList.add("nofg");
+
 (function stars() {
   var box = $("#stars");
   for (var i = 0; i < 22; i++) {
@@ -53,6 +74,7 @@ function tick() {
   var day = DAYS[d.getDay()];
   $("#date").textContent = day.charAt(0).toUpperCase() + day.slice(1) + ", " + d.getDate() + " de " + MONTHS[d.getMonth()];
   $("#greet").textContent = h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  setPeriod(period(d));
   setTimeout(tick, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 50);
 }
 var wxSub = "";
@@ -61,6 +83,8 @@ window.onWeather = function () {
   try { w = JSON.parse(bridge.weather()); } catch (e) {}
   if (!w.main || !w.main.ok) { $("#wx").classList.add("hide"); return; }
   $("#wx").classList.remove("hide");
+  var r = minutes(w.main.sunrise), s = minutes(w.main.sunset);
+  if (r !== null && s !== null && s > r) { sun.rise = r; sun.set = s; setPeriod(period(new Date())); }
   $("#wxicon").src = "../symbols/" + w.main.icon + ".png";
   $("#wxtemp").textContent = w.main.temp;
   $("#wxcity").textContent = w.main.city + "/AL";
@@ -130,6 +154,21 @@ function renderDock() {
   all.querySelector("img").src = SYM.apps;
   dockTiles.push(all);
   dockTiles.forEach(function (t) { track.appendChild(t); });
+  lensAt = null;
+}
+
+/** Moves the glass lens and the edge highlight to the tile in focus; the lens stretches the way it goes. */
+var lensAt = null;
+function glide(t) {
+  var lens = $("#lens"), x = t.offsetLeft + 26 + t.offsetWidth / 2, y = 22 + t.offsetHeight / 2;
+  lens.style.transform = "translate(" + (x - 131) + "px," + (y - 81 - 6) + "px)";
+  $("#dockshine").style.transform = "translateX(" + x + "px)";
+  if (lensAt === null) { lens.classList.add("still"); void lens.offsetWidth; lens.classList.remove("still"); }
+  else if (lensAt !== x) {
+    lens.classList.remove("flow", "flowl"); void lens.offsetWidth;
+    lens.classList.add(x > lensAt ? "flow" : "flowl");
+  }
+  lensAt = x;
 }
 
 // MARK: - All apps
@@ -161,7 +200,9 @@ function paint() {
   var cur = l[idx[zone]];
   cur.classList.add("on");
   document.body.classList.toggle("sheet", zone === "sheet");
+  document.body.classList.toggle("offdock", zone !== "dock");
   if (zone === "dock") {
+    glide(cur);
     $("#docklabel").textContent = cur.dataset.label || "";
     try { localStorage.setItem("lago.dock", idx.dock); } catch (e) {}
   }
@@ -243,7 +284,7 @@ function mockBridge() {
   return {
     items: function () { return JSON.stringify(it); },
     weather: function () {
-      return JSON.stringify({ main: { ok: true, city: "Murici", temp: "26°", cond: "Poucas nuvens", icon: "partly_cloudy_night", min: "22°", max: "31°" },
+      return JSON.stringify({ main: { ok: true, city: "Murici", temp: "26°", cond: "Poucas nuvens", icon: "partly_cloudy_night", min: "22°", max: "31°", sunrise: "05:14", sunset: "17:42" },
         second: { ok: true, city: "Maceió", temp: "27°", cond: "Céu limpo" } });
     },
     open: function (id) { toast("Abrir " + id); }, openUri: function (p, u) { toast("Abrir " + u); }, refresh: function () {}, hasKey: function () { return false; }

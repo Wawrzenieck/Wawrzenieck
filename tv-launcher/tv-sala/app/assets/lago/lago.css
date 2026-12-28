@@ -20,11 +20,12 @@ img { display: block; }
 /* MARK: - The scene (background, clock, rocks in front of it) */
 #scene { position: absolute; inset: -24px; will-change: transform; animation: drift 60s ease-in-out infinite alternate; }
 @keyframes drift { from { transform: translate3d(-10px, 0, 0) scale(1.02); } to { transform: translate3d(10px, -6px, 0) scale(1.035); } }
-#bg, #fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-#bg { opacity: 0; transition: opacity 1.2s ease; }
-#bg.ok { opacity: 1; }
-#fg { display: none; pointer-events: none; }
-#fg.ok { display: block; }
+/* Two of each, so one lake fades into the next as the day goes on. */
+.bgl, .fgl { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 3s ease; }
+.fgl { pointer-events: none; }
+.bgl.ok, .fgl.ok { opacity: 1; }
+#stars { transition: opacity 3s ease; }
+body:not(.p-noite) #stars { opacity: 0; }
 /* Twinkling: a few soft stars above the painted ones. */
 #stars { position: absolute; left: 0; right: 0; top: 0; height: 55%; }
 .star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #e9fff8; box-shadow: 0 0 6px 1px rgba(200, 255, 235, .8);
@@ -41,10 +42,21 @@ img { display: block; }
 }
 /* The glow sits on a wrapper: on the clipped text itself Chromium draws it as a box. */
 #timewrap { display: inline-block; filter: drop-shadow(0 0 26px rgba(120, 255, 205, .30)) drop-shadow(0 0 2px rgba(220, 255, 244, .5)); }
+/* By day the glass turns clear and white, at sunset it warms, at dawn it goes rosy. */
+body.p-dia #time { background-image: linear-gradient(180deg, rgba(255, 255, 255, .92) 0%, rgba(240, 252, 255, .66) 40%, rgba(215, 245, 255, .38) 72%, rgba(200, 240, 255, .16) 100%); }
+body.p-dia #timewrap { filter: drop-shadow(0 6px 28px rgba(5, 40, 70, .55)) drop-shadow(0 1px 3px rgba(5, 40, 70, .35)); }
+body.p-pordosol #time { background-image: linear-gradient(180deg, rgba(255, 248, 236, .92) 0%, rgba(255, 214, 180, .66) 40%, rgba(255, 170, 140, .38) 72%, rgba(240, 130, 120, .16) 100%); }
+body.p-pordosol #timewrap { filter: drop-shadow(0 0 26px rgba(255, 170, 110, .30)) drop-shadow(0 4px 20px rgba(60, 20, 40, .40)); }
+body.p-amanhecer #time { background-image: linear-gradient(180deg, rgba(255, 250, 248, .92) 0%, rgba(255, 222, 228, .64) 40%, rgba(225, 205, 245, .38) 72%, rgba(200, 190, 240, .16) 100%); }
+body.p-amanhecer #timewrap { filter: drop-shadow(0 6px 28px rgba(60, 40, 100, .50)) drop-shadow(0 1px 3px rgba(60, 40, 100, .35)); }
+#time { transition: filter 3s; }
+body:not(.p-noite) #date, body:not(.p-noite) #greet, body:not(.p-noite) #sub, body:not(.p-noite) #docklabel { text-shadow: 0 1px 3px rgba(0, 0, 0, .45), 0 2px 18px rgba(0, 0, 0, .40); }
+body:not(.p-noite) #sub { color: rgba(255, 255, 255, .85); }
+body:not(.p-noite) #wx, body:not(.p-noite) .tb { background: rgba(10, 30, 50, .28); }
 #colon { margin: 0 -.02em; transform: translateY(-.06em); animation: breathe 2s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 /* No rocks picture: the digits sink into mist instead. */
-body.nofg #time { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 92%); mask-image: linear-gradient(180deg, #000 55%, transparent 92%); }
+body.nofg #time, body.nofg #stars { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 92%); mask-image: linear-gradient(180deg, #000 55%, transparent 92%); }
 
 /* A shade under the dock so the tiles read on any picture. */
 #shade { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; pointer-events: none;
@@ -85,13 +97,37 @@ body.sheet #clock { opacity: 0; }
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(190, 255, 232, .25),
     inset 0 18px 30px -18px rgba(255, 255, 255, .30), inset 0 -20px 34px -20px rgba(140, 255, 215, .22),
     0 16px 40px rgba(0, 0, 0, .18); }
-/* The bright streak along the top, as light bending through the glass edge. */
-#dockshine { position: absolute; left: 7%; right: 7%; top: 1px; height: 2px; border-radius: 2px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75) 30%, rgba(255, 255, 255, .9) 50%, rgba(255, 255, 255, .75) 70%, transparent); opacity: .7; }
+/* The specular highlight on the top edge: it slides to the app in focus, as light bending through the glass. */
+#dockshine { position: absolute; left: 0; top: 0; width: 420px; height: 3px; margin-left: -210px; border-radius: 3px; pointer-events: none;
+  background: radial-gradient(50% 100% at 50% 50%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0));
+  transition: transform .5s cubic-bezier(.3, 1.35, .5, 1), opacity .3s; }
+#dock:before { content: ""; position: absolute; left: 6%; right: 6%; top: 1px; height: 1.5px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45) 30%, rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, .45) 70%, transparent); }
+/* A slow band of light crossing the glass now and then. */
+#dockglint { position: absolute; inset: 0; border-radius: 46px; overflow: hidden; pointer-events: none; }
+#dockglint:after { content: ""; position: absolute; top: -40%; bottom: -40%; width: 260px; left: -300px;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .10) 40%, rgba(255, 255, 255, .22) 50%, rgba(255, 255, 255, .10) 60%, transparent);
+  transform: skewX(-18deg); animation: glint 11s 2s ease-in-out infinite; }
+@keyframes glint { 0% { transform: translateX(0) skewX(-18deg); } 22%, 100% { transform: translateX(2300px) skewX(-18deg); } }
+
+/* The lens: a drop of liquid glass under the app in focus. It flows to the next app with a spring and stretches on the way. */
+#lens { position: absolute; left: 0; top: 0; width: 262px; height: 162px; pointer-events: none;
+  transition: transform .42s cubic-bezier(.3, 1.4, .5, 1), opacity .25s; }
+#lens.still { transition: none; }
+#lensbody { position: absolute; inset: 0; border-radius: 34px;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, .26), rgba(255, 255, 255, .06) 55%, rgba(160, 255, 222, .14) 100%);
+  border: 1.5px solid rgba(255, 255, 255, .55);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .7), inset 0 -10px 22px -8px rgba(150, 255, 220, .45), inset 0 0 18px rgba(255, 255, 255, .12),
+    0 0 34px rgba(130, 255, 210, .35), 0 12px 30px rgba(0, 0, 0, .25); }
+#lens.flow #lensbody { animation: flow .42s cubic-bezier(.3, 1, .5, 1); }
+#lens.flowl #lensbody { animation: flowl .42s cubic-bezier(.3, 1, .5, 1); }
+@keyframes flow { 0% { transform: none; } 35% { transform: scale(1.16, .9); transform-origin: 0 50%; } 70% { transform: scale(.97, 1.03); } 100% { transform: none; } }
+@keyframes flowl { 0% { transform: none; } 35% { transform: scale(1.16, .9); transform-origin: 100% 50%; } 70% { transform: scale(.97, 1.03); } 100% { transform: none; } }
+body.offdock #lens, body.offdock #dockshine { opacity: 0; }
 #docktrack { position: relative; display: flex; gap: 20px; }
-.tile { position: relative; flex: none; width: 222px; height: 125px; border-radius: 26px; overflow: hidden;
+.tile { position: relative; z-index: 1; flex: none; width: 222px; height: 125px; border-radius: 26px; overflow: hidden;
   background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .10);
-  transition: transform .14s var(--ease), box-shadow .14s var(--ease), border-color .14s; }
+  transition: transform .22s cubic-bezier(.3, 1.4, .5, 1), box-shadow .2s var(--ease), border-color .2s; }
 .tile img.banner { width: 100%; height: 100%; object-fit: cover; }
 .tile .ico { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 20px; }
 .tile .nm { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 19px; font-weight: 600; color: var(--ink); display: none; }
@@ -99,11 +135,15 @@ body.sheet #clock { opacity: 0; }
 .tile.plain .nm { display: block; }
 .tile.sym { display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04)); border-color: rgba(255, 255, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
 .tile.sym img { width: 58px; height: 58px; filter: brightness(0) invert(1); opacity: .92; }
-.tile.on { transform: translateY(-12px) scale(1.12); z-index: 2; border-color: rgba(255, 255, 255, .85);
-  box-shadow: 0 0 0 3px rgba(160, 255, 222, .75), 0 0 46px rgba(120, 255, 205, .55), 0 22px 40px rgba(0, 0, 0, .5); }
+.tile.on { transform: translateY(-6px) scale(1.08); z-index: 2; border-color: rgba(255, 255, 255, .7);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
+#sheetgrid .tile.on { transform: scale(1.1); box-shadow: 0 0 0 3px rgba(160, 255, 222, .75), 0 0 46px rgba(120, 255, 205, .55), 0 18px 36px rgba(0, 0, 0, .5); }
 .tile .sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .28) 48%, transparent 62%);
   transform: translateX(-120%); pointer-events: none; }
 .tile.on .sheen { animation: sheen .9s .05s var(--ease) 1; }
+.tile:after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 52%; border-radius: 26px 26px 50% 50% / 26px 26px 18px 18px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .30), rgba(255, 255, 255, .04)); opacity: 0; transition: opacity .2s; }
+.tile.on:after { opacity: 1; }
 @keyframes sheen { to { transform: translateX(120%); } }
 #docklabel { margin-top: 18px; height: 40px; font: 600 32px/40px "Outfit", sans-serif; letter-spacing: .02em; color: var(--ink);
   text-shadow: 0 2px 16px rgba(0, 0, 0, .6); transition: opacity .14s; }

@@ -9,13 +9,13 @@
 <body>
 <!-- The scene drifts as one piece, so the clock always stays behind the same rocks. -->
 <div id="scene">
-  <img id="bg" src="bg.jpg" alt="">
+  <img class="bgl" alt=""><img class="bgl" alt="">
   <div id="stars"></div>
   <div id="clock">
     <div id="date"></div>
     <div id="timewrap"><div id="time"><span id="hh">--</span><span id="colon">:</span><span id="mm">--</span></div></div>
   </div>
-  <img id="fg" src="fg.png" alt="">
+  <img class="fgl" alt=""><img class="fgl" alt="">
 </div>
 <div id="shade"></div>
 
@@ -34,7 +34,7 @@
 
 <main id="stage">
   <section id="dockzone">
-    <div id="dock"><div id="dockglass"></div><div id="docktrack"></div><div id="dockshine"></div></div>
+    <div id="dock"><div id="dockglass"></div><div id="dockglint"></div><div id="lens"><div id="lensbody"></div></div><div id="docktrack"></div><div id="dockshine"></div></div>
     <div id="docklabel"></div>
   </section>
 </main>
