@@ -1,0 +1,133 @@
+/* "Lago": a night lake, a huge glass clock half hidden behind the rocks, a glass dock. 1920 x 1080. */
+@font-face { font-family: "Outfit"; src: url("../fonts/Outfit.ttf") format("truetype"); font-weight: 100 900; }
+@font-face { font-family: "Inter"; src: url("../fonts/InterVariable.ttf") format("truetype"); font-weight: 100 900; }
+
+:root {
+  --mint: #9ff5d8;
+  --mint2: #5fe3b8;
+  --ink: rgba(232, 255, 247, .94);
+  --dim: rgba(214, 240, 232, .62);
+  --glass: rgba(14, 38, 40, .34);
+  --rim: rgba(170, 255, 225, .30);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #050c10; }
+body { font-family: "Inter", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; cursor: none; }
+img { display: block; }
+.f { outline: none; }
+
+/* MARK: - The scene (background, clock, rocks in front of it) */
+#scene { position: absolute; inset: -24px; will-change: transform; animation: drift 60s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translate3d(-10px, 0, 0) scale(1.02); } to { transform: translate3d(10px, -6px, 0) scale(1.035); } }
+#bg, #fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#bg { opacity: 0; transition: opacity 1.2s ease; }
+#bg.ok { opacity: 1; }
+#fg { display: none; pointer-events: none; }
+#fg.ok { display: block; }
+/* Twinkling: a few soft stars above the painted ones. */
+#stars { position: absolute; left: 0; right: 0; top: 0; height: 55%; }
+.star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #e9fff8; box-shadow: 0 0 6px 1px rgba(200, 255, 235, .8);
+  animation: tw 5s ease-in-out infinite; opacity: 0; }
+@keyframes tw { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
+
+#clock { position: absolute; left: 0; right: 0; top: 236px; text-align: center; }
+#date { font: 500 34px/1 "Outfit", sans-serif; letter-spacing: .06em; color: rgba(225, 255, 244, .86); margin-bottom: -6px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .45); }
+#time { font: 600 400px/1 "Outfit", sans-serif; letter-spacing: -.02em; display: inline-flex; align-items: baseline;
+  /* Glass: a light mint gradient that fades into the lake, a fine bright rim and a soft glow. */
+  background: linear-gradient(180deg, rgba(236, 255, 248, .80) 0%, rgba(175, 250, 222, .58) 34%, rgba(100, 230, 188, .34) 68%, rgba(60, 200, 160, .14) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* The glow sits on a wrapper: on the clipped text itself Chromium draws it as a box. */
+#timewrap { display: inline-block; filter: drop-shadow(0 0 26px rgba(120, 255, 205, .30)) drop-shadow(0 0 2px rgba(220, 255, 244, .5)); }
+#colon { margin: 0 -.02em; transform: translateY(-.06em); animation: breathe 2s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+/* No rocks picture: the digits sink into mist instead. */
+body.nofg #time { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 92%); mask-image: linear-gradient(180deg, #000 55%, transparent 92%); }
+
+/* A shade under the dock so the tiles read on any picture. */
+#shade { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(3, 10, 12, 0) 0%, rgba(3, 10, 12, .55) 55%, rgba(3, 10, 12, .82) 100%); }
+
+/* MARK: - Top bar */
+#top { position: absolute; left: 72px; right: 72px; top: 52px; height: 84px; display: flex; align-items: center; justify-content: space-between; }
+#greet { font: 600 34px/1.1 "Outfit", sans-serif; color: var(--ink); text-shadow: 0 2px 14px rgba(0, 0, 0, .5); }
+#sub { font-size: 22px; color: var(--dim); margin-top: 6px; }
+#right { display: flex; align-items: center; gap: 18px; }
+#wx { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 26px 0 18px; border-radius: 38px;
+  background: var(--glass); border: 1.5px solid var(--rim); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 30px rgba(0, 0, 0, .25); }
+#wx.hide { display: none; }
+#wxicon { width: 44px; height: 44px; filter: brightness(0) invert(1) sepia(1) hue-rotate(110deg) saturate(1.6) brightness(1.05); }
+#wxtemp { font: 600 40px/1 "Outfit", sans-serif; }
+#wxcity { font-size: 21px; font-weight: 600; }
+#wxcond { font-size: 18px; color: var(--dim); margin-top: 3px; }
+.tb { width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--glass); border: 1.5px solid var(--rim); transition: transform .14s var(--ease), background .14s, box-shadow .14s; }
+.tb img { width: 38px; height: 38px; filter: brightness(0) invert(1); opacity: .9; }
+.tb.on { transform: scale(1.1); background: rgba(160, 255, 222, .9); box-shadow: 0 0 0 3px rgba(255, 255, 255, .5), 0 0 40px rgba(130, 255, 210, .55); }
+.tb svg { width: 36px; height: 36px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.tb.on img { filter: brightness(0); opacity: .85; }
+.tb.on svg { stroke: #062018; }
+
+/* MARK: - Stage: the dock, and the Stremio row under it (down slides the stage up) */
+#stage { position: absolute; left: 0; right: 0; top: 0; height: 1080px; transition: transform .32s var(--ease); }
+body.down #stage { transform: translateY(-470px); }
+body.down #clock, body.sheet #clock { opacity: 0; }
+body.down #docklabel { opacity: 0; }
+#clock { transition: opacity .32s ease; }
+
+#dockzone { position: absolute; left: 0; right: 0; top: 742px; display: flex; flex-direction: column; align-items: center; }
+#dock { position: relative; padding: 22px 26px; border-radius: 46px; max-width: 1776px; }
+#dockglass { position: absolute; inset: 0; border-radius: 46px;
+  background: linear-gradient(180deg, rgba(40, 90, 84, .30), rgba(10, 30, 32, .42));
+  border: 2px solid rgba(160, 255, 222, .34);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .16), inset 0 -24px 40px rgba(110, 255, 205, .06), 0 0 50px rgba(110, 255, 205, .10), 0 24px 60px rgba(0, 0, 0, .45); }
+#docktrack { position: relative; display: flex; gap: 20px; }
+.tile { position: relative; flex: none; width: 222px; height: 125px; border-radius: 26px; overflow: hidden;
+  background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .10);
+  transition: transform .14s var(--ease), box-shadow .14s var(--ease), border-color .14s; }
+.tile img.banner { width: 100%; height: 100%; object-fit: cover; }
+.tile .ico { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 20px; }
+.tile .nm { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 19px; font-weight: 600; color: var(--ink); display: none; }
+.tile.plain .ico { top: 44%; }
+.tile.plain .nm { display: block; }
+.tile.sym { display: flex; align-items: center; justify-content: center; background: rgba(160, 255, 222, .10); }
+.tile.sym img { width: 58px; height: 58px; filter: brightness(0) invert(1); opacity: .92; }
+.tile.on { transform: translateY(-12px) scale(1.12); z-index: 2; border-color: rgba(255, 255, 255, .85);
+  box-shadow: 0 0 0 3px rgba(160, 255, 222, .75), 0 0 46px rgba(120, 255, 205, .55), 0 22px 40px rgba(0, 0, 0, .5); }
+.tile .sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .28) 48%, transparent 62%);
+  transform: translateX(-120%); pointer-events: none; }
+.tile.on .sheen { animation: sheen .9s .05s var(--ease) 1; }
+@keyframes sheen { to { transform: translateX(120%); } }
+#docklabel { margin-top: 30px; height: 40px; font: 600 32px/40px "Outfit", sans-serif; letter-spacing: .02em; color: var(--ink);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, .6); transition: opacity .14s; }
+
+#pickzone { position: absolute; left: 0; right: 0; top: 1130px; padding: 0 72px; opacity: 0; transition: opacity .32s ease; }
+body.down #pickzone { opacity: 1; }
+.rowtitle { font: 600 30px/1 "Outfit", sans-serif; margin: 0 0 22px 6px; color: var(--ink); }
+#pickbox { overflow: visible; height: 300px; }
+#picktrack { display: flex; gap: 24px; transition: transform .2s var(--ease); }
+.pick { flex: none; width: 180px; height: 270px; border-radius: 20px; overflow: hidden; background: rgba(255, 255, 255, .06);
+  border: 1.5px solid rgba(255, 255, 255, .1); transition: transform .14s var(--ease), box-shadow .14s; }
+.pick img { width: 100%; height: 100%; object-fit: cover; }
+.pick.on { transform: scale(1.1); border-color: #fff; box-shadow: 0 0 0 3px rgba(160, 255, 222, .75), 0 0 40px rgba(120, 255, 205, .5); }
+#picklabel { margin-top: 18px; font: 500 26px/1.2 "Outfit", sans-serif; color: var(--dim); padding-left: 6px; }
+
+#hint { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; font-size: 19px; color: rgba(214, 240, 232, .45); transition: opacity .3s; }
+body.down #hint, body.sheet #hint { opacity: 0; }
+
+/* MARK: - All apps sheet */
+#sheet { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+body.sheet #sheet { opacity: 1; }
+#sheetglass { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 14, 16, .86), rgba(4, 14, 16, .72)); }
+#sheettitle { position: absolute; left: 110px; top: 70px; font: 600 44px/1 "Outfit", sans-serif; }
+#sheetgrid { position: absolute; left: 110px; right: 110px; top: 150px; bottom: 40px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 26px 26px;
+  transition: transform .2s var(--ease); }
+#sheetgrid .tile { width: 260px; height: 146px; }
+body.sheet #stage, body.sheet #top { opacity: .0; }
+#stage, #top { transition: transform .32s var(--ease), opacity .22s ease; }
+
+#toast { position: absolute; left: 50%; bottom: 80px; transform: translateX(-50%); padding: 16px 30px; border-radius: 30px; font-size: 22px;
+  background: rgba(10, 30, 32, .85); border: 1.5px solid var(--rim); opacity: 0; transition: opacity .2s; }
+#toast.show { opacity: 1; }

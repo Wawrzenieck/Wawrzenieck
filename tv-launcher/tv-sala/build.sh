@@ -64,7 +64,7 @@ ANIMATION=false; [ "$(prop hide_animation false)" = "true" ] && ANIMATION=true
 SAVER=true; [ "$(prop screensaver true)" = "false" ] && SAVER=false
 STREMIO=false; [ "$(prop open_in_stremio false)" = "true" ] && STREMIO=true
 HOME_STYLE="$(prop home_style classic)"
-case "$HOME_STYLE" in classic|glass|natal) ;; *) echo "config.properties: home_style must be classic, glass or natal" >&2; exit 1 ;; esac
+case "$HOME_STYLE" in classic|glass|natal|lago) ;; *) echo "config.properties: home_style must be classic, glass, natal or lago" >&2; exit 1 ;; esac
 GLASS=false; [ "$HOME_STYLE" != "classic" ] && GLASS=true
 
 # Servers on your own network (Immich, and the next feature that needs one) often answer in plain HTTP. One rule for
@@ -132,7 +132,7 @@ final class Config {
     static final String LATITUDE2 = "$LAT2";
     static final String LONGITUDE2 = "$LON2";
     static final String CITY2 = "$(prop city2 '')";
-    static final boolean GLASS = $GLASS;   // home_style=glass or natal: a web home screen (assets/<style>)
+    static final boolean GLASS = $GLASS;   // home_style=glass, natal or lago: a web home screen (assets/<style>)
     static final String HOME_STYLE = "$HOME_STYLE";
     static final String LANGUAGE = "$(prop language auto)";
     static final String CURRENCY = "$CURRENCY";

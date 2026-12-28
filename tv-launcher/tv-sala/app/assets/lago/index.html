@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, user-scalable=no">
+<title>Lago</title>
+<link rel="stylesheet" href="lago.css">
+</head>
+<body>
+<!-- The scene drifts as one piece, so the clock always stays behind the same rocks. -->
+<div id="scene">
+  <img id="bg" src="bg.jpg" alt="">
+  <div id="stars"></div>
+  <div id="clock">
+    <div id="date"></div>
+    <div id="timewrap"><div id="time"><span id="hh">--</span><span id="colon">:</span><span id="mm">--</span></div></div>
+  </div>
+  <img id="fg" src="fg.png" alt="">
+</div>
+<div id="shade"></div>
+
+<header id="top">
+  <div id="hello"><div id="greet"></div><div id="sub"></div></div>
+  <div id="right">
+    <div id="wx">
+      <img id="wxicon" alt="">
+      <div id="wxtemp"></div>
+      <div id="wxtext"><div id="wxcity"></div><div id="wxcond"></div></div>
+    </div>
+    <div class="tb f" data-act="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></div>
+    <div class="tb f" data-act="settings"><img src="../symbols/settings.png" alt=""></div>
+  </div>
+</header>
+
+<main id="stage">
+  <section id="dockzone">
+    <div id="dock"><div id="dockglass"></div><div id="docktrack"></div></div>
+    <div id="docklabel"></div>
+  </section>
+  <section id="pickzone">
+    <div class="rowtitle">Em alta no Stremio</div>
+    <div id="pickbox"><div id="picktrack"></div></div>
+    <div id="picklabel"></div>
+  </section>
+</main>
+<div id="hint">▼ Em alta no Stremio</div>
+
+<div id="sheet">
+  <div id="sheetglass"></div>
+  <div id="sheettitle"></div>
+  <div id="sheetgrid"></div>
+</div>
+<div id="toast"></div>
+<script src="lago.js"></script>
+</body>
+</html>
