@@ -132,29 +132,6 @@ function renderDock() {
   dockTiles.forEach(function (t) { track.appendChild(t); });
 }
 
-// MARK: - Stremio's picks (no key needed)
-
-var picks = [];
-window.onStremio = function (json) {
-  var o = {};
-  try { o = JSON.parse(json); } catch (e) {}
-  picks = (o.top || []).slice(0, 10);
-  renderPicks();
-};
-var pickTiles = [];
-function renderPicks() {
-  var track = $("#picktrack");
-  track.innerHTML = "";
-  pickTiles = picks.map(function (p) {
-    var t = el("div", "pick"), img = el("img");
-    img.src = p.poster; img.loading = "lazy";
-    t.appendChild(img); t.item = p;
-    track.appendChild(t);
-    return t;
-  });
-  $("#hint").style.display = pickTiles.length ? "" : "none";
-}
-
 // MARK: - All apps
 
 var sheetTiles = [], COLS = 6;
@@ -171,10 +148,10 @@ function renderSheet() {
 
 // MARK: - Focus
 
-var zone = "dock", idx = { dock: 0, top: 1, picks: 0, sheet: 0 };
+var zone = "dock", idx = { dock: 0, top: 1, sheet: 0 };
 try { idx.dock = +localStorage.getItem("lago.dock") || 0; } catch (e) {}
 function tops() { return Array.prototype.slice.call(document.querySelectorAll(".tb")); }
-function list(z) { return z === "dock" ? dockTiles : z === "top" ? tops() : z === "picks" ? pickTiles : sheetTiles; }
+function list(z) { return z === "dock" ? dockTiles : z === "top" ? tops() : sheetTiles; }
 
 function paint() {
   document.querySelectorAll(".on").forEach(function (e) { e.classList.remove("on"); });
@@ -183,17 +160,10 @@ function paint() {
   idx[zone] = Math.max(0, Math.min(idx[zone], l.length - 1));
   var cur = l[idx[zone]];
   cur.classList.add("on");
-  document.body.classList.toggle("down", zone === "picks");
   document.body.classList.toggle("sheet", zone === "sheet");
   if (zone === "dock") {
     $("#docklabel").textContent = cur.dataset.label || "";
     try { localStorage.setItem("lago.dock", idx.dock); } catch (e) {}
-  }
-  if (zone === "picks") {
-    var p = cur.item;
-    $("#picklabel").textContent = p.title + (p.year ? "  ·  " + p.year : "") + "  ·  abre no Stremio";
-    var shift = Math.max(0, idx.picks - 3) * 204;
-    $("#picktrack").style.transform = "translateX(" + -shift + "px)";
   }
   if (zone === "sheet") {
     var row = Math.floor(idx.sheet / COLS);
@@ -212,10 +182,8 @@ function move(dx, dy) {
     idx[zone] = Math.max(0, Math.min(l.length - 1, idx[zone] + dx));
   } else if (dy < 0) {
     if (zone === "dock") zone = "top";
-    else if (zone === "picks") zone = "dock";
   } else if (dy > 0) {
     if (zone === "top") zone = "dock";
-    else if (zone === "dock" && pickTiles.length) zone = "picks";
   }
   paint();
 }
@@ -246,22 +214,20 @@ document.addEventListener("keydown", function (e) {
 document.addEventListener("focusin", function (e) { if (e.target && e.target.blur) e.target.blur(); });
 
 window.onBack = function () {
-  if (zone === "sheet" || zone === "picks" || zone === "top") { zone = "dock"; paint(); }
+  if (zone === "sheet" || zone === "top") { zone = "dock"; paint(); }
 };
-window.reset = function () { zone = "dock"; idx.sheet = 0; idx.picks = 0; paint(); };
+window.reset = function () { zone = "dock"; idx.sheet = 0; paint(); };
 window.onResume = function () {
   loadItems(); renderDock(); onWeather();
   if (zone === "sheet") renderSheet();
-  bridge.stremio && bridge.stremio();
   paint();
 };
 
 // MARK: - Start
 
 tick();
-loadItems(); renderDock(); renderPicks(); onWeather();
+loadItems(); renderDock(); onWeather();
 paint();
-bridge.stremio && bridge.stremio();
 setInterval(function () { bridge.refresh(); onWeather(); }, 10 * 60000);
 
 // MARK: - A computer's browser (no TV): sample data
@@ -274,20 +240,11 @@ function mockBridge() {
   window.__colors = {};
   var it = a.map(function (x) { window.__colors["app-" + x[0]] = x[2]; return { id: "app-" + x[0], kind: "app", label: x[1], pkg: x[0], system: false }; });
   it.push({ id: "in-0", kind: "input", label: "HDMI 1" }, { id: "set-home", kind: "setting", label: "Ajustes do Free My TV" }, { id: "set-tv", kind: "setting", label: "Ajustes da TV" });
-  var posters = ["tt0111161", "tt0068646", "tt0468569", "tt0167260", "tt0110912", "tt1375666", "tt0137523", "tt0109830"];
   return {
     items: function () { return JSON.stringify(it); },
     weather: function () {
       return JSON.stringify({ main: { ok: true, city: "Murici", temp: "26°", cond: "Poucas nuvens", icon: "partly_cloudy_night", min: "22°", max: "31°" },
         second: { ok: true, city: "Maceió", temp: "27°", cond: "Céu limpo" } });
-    },
-    stremio: function () {
-      setTimeout(function () {
-        window.onStremio(JSON.stringify({ top: posters.map(function (p, i) {
-          return { id: "st-" + p, title: ["Um Sonho de Liberdade", "O Poderoso Chefão", "Batman: O Cavaleiro das Trevas", "O Senhor dos Anéis", "Pulp Fiction", "A Origem", "Clube da Luta", "Forrest Gump"][i],
-            poster: "https://images.metahub.space/poster/medium/" + p + "/img", year: "", type: "movie" };
-        }) }));
-      }, 200);
     },
     open: function (id) { toast("Abrir " + id); }, openUri: function (p, u) { toast("Abrir " + u); }, refresh: function () {}, hasKey: function () { return false; }
   };

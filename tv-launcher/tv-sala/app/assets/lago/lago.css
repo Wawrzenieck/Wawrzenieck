@@ -48,7 +48,7 @@ body.nofg #time { -webkit-mask-image: linear-gradient(180deg, #000 55%, transpar
 
 /* A shade under the dock so the tiles read on any picture. */
 #shade { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; pointer-events: none;
-  background: linear-gradient(180deg, rgba(3, 10, 12, 0) 0%, rgba(3, 10, 12, .55) 55%, rgba(3, 10, 12, .82) 100%); }
+  background: linear-gradient(180deg, rgba(3, 10, 12, 0) 0%, rgba(3, 10, 12, .18) 60%, rgba(3, 10, 12, .40) 100%); }
 
 /* MARK: - Top bar */
 #top { position: absolute; left: 72px; right: 72px; top: 52px; height: 84px; display: flex; align-items: center; justify-content: space-between; }
@@ -70,19 +70,24 @@ body.nofg #time { -webkit-mask-image: linear-gradient(180deg, #000 55%, transpar
 .tb.on img { filter: brightness(0); opacity: .85; }
 .tb.on svg { stroke: #062018; }
 
-/* MARK: - Stage: the dock, and the Stremio row under it (down slides the stage up) */
+/* MARK: - Stage: the dock */
 #stage { position: absolute; left: 0; right: 0; top: 0; height: 1080px; transition: transform .32s var(--ease); }
-body.down #stage { transform: translateY(-470px); }
-body.down #clock, body.sheet #clock { opacity: 0; }
-body.down #docklabel { opacity: 0; }
+body.sheet #clock { opacity: 0; }
 #clock { transition: opacity .32s ease; }
 
-#dockzone { position: absolute; left: 0; right: 0; top: 742px; display: flex; flex-direction: column; align-items: center; }
+#dockzone { position: absolute; left: 0; right: 0; top: 826px; display: flex; flex-direction: column; align-items: center; }
 #dock { position: relative; padding: 22px 26px; border-radius: 46px; max-width: 1776px; }
 #dockglass { position: absolute; inset: 0; border-radius: 46px;
-  background: linear-gradient(180deg, rgba(40, 90, 84, .30), rgba(10, 30, 32, .42));
-  border: 2px solid rgba(160, 255, 222, .34);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .16), inset 0 -24px 40px rgba(110, 255, 205, .06), 0 0 50px rgba(110, 255, 205, .10), 0 24px 60px rgba(0, 0, 0, .45); }
+  /* Liquid glass: almost clear, the lake blurred and brightened behind it, a light rim that catches the top edge. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, .04) 50%, rgba(190, 255, 232, .08) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7) brightness(1.25); backdrop-filter: blur(14px) saturate(1.7) brightness(1.25);
+  border: 1.5px solid rgba(255, 255, 255, .22);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(190, 255, 232, .25),
+    inset 0 18px 30px -18px rgba(255, 255, 255, .30), inset 0 -20px 34px -20px rgba(140, 255, 215, .22),
+    0 16px 40px rgba(0, 0, 0, .18); }
+/* The bright streak along the top, as light bending through the glass edge. */
+#dockshine { position: absolute; left: 7%; right: 7%; top: 1px; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75) 30%, rgba(255, 255, 255, .9) 50%, rgba(255, 255, 255, .75) 70%, transparent); opacity: .7; }
 #docktrack { position: relative; display: flex; gap: 20px; }
 .tile { position: relative; flex: none; width: 222px; height: 125px; border-radius: 26px; overflow: hidden;
   background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .10);
@@ -92,7 +97,7 @@ body.down #docklabel { opacity: 0; }
 .tile .nm { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 19px; font-weight: 600; color: var(--ink); display: none; }
 .tile.plain .ico { top: 44%; }
 .tile.plain .nm { display: block; }
-.tile.sym { display: flex; align-items: center; justify-content: center; background: rgba(160, 255, 222, .10); }
+.tile.sym { display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04)); border-color: rgba(255, 255, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
 .tile.sym img { width: 58px; height: 58px; filter: brightness(0) invert(1); opacity: .92; }
 .tile.on { transform: translateY(-12px) scale(1.12); z-index: 2; border-color: rgba(255, 255, 255, .85);
   box-shadow: 0 0 0 3px rgba(160, 255, 222, .75), 0 0 46px rgba(120, 255, 205, .55), 0 22px 40px rgba(0, 0, 0, .5); }
@@ -100,22 +105,10 @@ body.down #docklabel { opacity: 0; }
   transform: translateX(-120%); pointer-events: none; }
 .tile.on .sheen { animation: sheen .9s .05s var(--ease) 1; }
 @keyframes sheen { to { transform: translateX(120%); } }
-#docklabel { margin-top: 30px; height: 40px; font: 600 32px/40px "Outfit", sans-serif; letter-spacing: .02em; color: var(--ink);
+#docklabel { margin-top: 18px; height: 40px; font: 600 32px/40px "Outfit", sans-serif; letter-spacing: .02em; color: var(--ink);
   text-shadow: 0 2px 16px rgba(0, 0, 0, .6); transition: opacity .14s; }
 
-#pickzone { position: absolute; left: 0; right: 0; top: 1130px; padding: 0 72px; opacity: 0; transition: opacity .32s ease; }
-body.down #pickzone { opacity: 1; }
-.rowtitle { font: 600 30px/1 "Outfit", sans-serif; margin: 0 0 22px 6px; color: var(--ink); }
-#pickbox { overflow: visible; height: 300px; }
-#picktrack { display: flex; gap: 24px; transition: transform .2s var(--ease); }
-.pick { flex: none; width: 180px; height: 270px; border-radius: 20px; overflow: hidden; background: rgba(255, 255, 255, .06);
-  border: 1.5px solid rgba(255, 255, 255, .1); transition: transform .14s var(--ease), box-shadow .14s; }
-.pick img { width: 100%; height: 100%; object-fit: cover; }
-.pick.on { transform: scale(1.1); border-color: #fff; box-shadow: 0 0 0 3px rgba(160, 255, 222, .75), 0 0 40px rgba(120, 255, 205, .5); }
-#picklabel { margin-top: 18px; font: 500 26px/1.2 "Outfit", sans-serif; color: var(--dim); padding-left: 6px; }
 
-#hint { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; font-size: 19px; color: rgba(214, 240, 232, .45); transition: opacity .3s; }
-body.down #hint, body.sheet #hint { opacity: 0; }
 
 /* MARK: - All apps sheet */
 #sheet { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
