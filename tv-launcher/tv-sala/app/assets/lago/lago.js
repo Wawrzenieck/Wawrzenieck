@@ -183,6 +183,8 @@ function tile(it) {
     t.style.setProperty("--b1", shade(color, .22));
     t.style.setProperty("--b2", shade(color, -.5));
     t.style.setProperty("--glow", alpha(color, .6));
+    t.style.setProperty("--rb1", alpha(color, .74));                       // resin: the brand color, see-through
+    t.style.setProperty("--rb2", shade(color, -.55).replace("rgb", "rgba").replace(")", ",.9)"));
     var face = el("div", "face"), img = el("img", "logo"), nm = el("div", "nm");
     nm.textContent = it.label;
     img.crossOrigin = "anonymous";
