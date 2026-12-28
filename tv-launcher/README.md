@@ -38,7 +38,7 @@ A tela de Natal é uma página web dentro do app:
 | `app/assets/natal/natal.css` | Visual: posições, tamanhos, cores, animações |
 | `app/assets/natal/natal.js` | Comportamento: navegação pelo controle, fileiras, ordem dos apps (`APP_ORDER`), clima, recomendações |
 | `app/assets/natal/cap.png`, `hat.png` | Gorro com neve dos apps e gorro do menu |
-| `app/assets/lago/` | Tela "Lago" (a atual): `index.html`, `lago.css`, `lago.js`; `bg-<hora>.jpg` é o lago (amanhecer, dia, pordosol, noite; troca sozinho pelo nascer e pôr do sol de Murici) e `fg-<hora>.png` são só as pedras, desenhadas por cima do relógio (efeito de profundidade). Ordem do dock: `DOCK` em `lago.js`. Versículos e mensagens do dia: `mensagens.js` (edite à vontade) |
+| `app/assets/lago/` | Tela "Lago" (a atual): `index.html`, `lago.css`, `lago.js`; `bg-<hora>.jpg` é o lago (amanhecer, dia, pordosol, noite; troca sozinho pelo nascer e pôr do sol de Murici) e `fg-<hora>.png` são só as pedras, desenhadas por cima do relógio (efeito de profundidade). Ordem do dock: `DOCK` em `lago.js`. Versículos e mensagens do dia: `mensagens.js` (edite à vontade). Clima: `clima.js` (ícones animados e o painel da semana, que abre ao clicar no clima) |
 | `app/assets/glass/` | O tema de vidro (pôr do sol) |
 | `app/src/io/freemytv/GlassHome.java` | A ponte entre a página e o Android (`window.TV`): lista de apps, abrir app, clima, Stremio |
 | `config.properties` | Cidades, idioma, tema (`home_style=lago`, `natal`, `glass` ou `classic`) |

@@ -22,8 +22,8 @@
 <header id="top">
   <div id="hello"><div id="greet"></div><div id="sub"></div></div>
   <div id="right">
-    <div id="wx">
-      <img id="wxicon" alt="">
+    <div id="wx" class="f" data-act="weather">
+      <div id="wxicon" class="wi"></div>
       <div id="wxtemp"></div>
       <div id="wxtext"><div id="wxcity"></div><div id="wxcond"></div></div>
     </div>
@@ -34,7 +34,7 @@
 
 <main id="stage">
   <section id="dockzone">
-    <div id="dock"><div id="dockglass"></div><div id="dockglint"></div><div id="lens"><div id="lensbody"></div></div><div id="docktrack"></div><div id="dockshine"></div></div>
+    <div id="dock"><div id="dockglass"></div><div id="dockglint"></div><div id="lens"><div id="lensbody"></div></div><div id="ring"><i></i></div><div id="docktrack"></div><div id="dockshine"></div></div>
     <div id="docklabel"></div>
   </section>
 </main>
@@ -44,8 +44,23 @@
   <div id="sheettitle"></div>
   <div id="sheetgrid"></div>
 </div>
+<div id="wxp">
+  <div id="wxcard">
+    <div id="wxglass"></div>
+    <div id="wxhead"><div id="wxcityname"></div><div id="wxhint">▲▼ dias&nbsp;&nbsp;·&nbsp;&nbsp;◀▶ cidade&nbsp;&nbsp;·&nbsp;&nbsp;Voltar fecha</div></div>
+    <section id="wxnow"></section>
+    <section id="wxside">
+      <div class="wxh">Próximas 24 horas</div>
+      <div id="wxhours"></div>
+      <div class="wxh">Próximos 7 dias</div>
+      <div id="wxweek"></div>
+      <div id="wxdetail"></div>
+    </section>
+  </div>
+</div>
 <div id="toast"></div>
 <script src="mensagens.js"></script>
+<script src="clima.js"></script>
 <script src="lago.js"></script>
 </body>
 </html>

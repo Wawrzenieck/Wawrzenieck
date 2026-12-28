@@ -282,6 +282,11 @@ final class GlassHome {
         return "other";
     }
 
+    /** A whole number for the page, or "" when Open-Meteo gave none. */
+    private static String round(double v) {
+        return Double.isNaN(v) ? "" : String.valueOf(Math.round(v));
+    }
+
     private static JSONObject wx(HomeData.Weather w, String city) throws Exception {
         JSONObject o = new JSONObject().put("city", city);
         if (Double.isNaN(w.temp)) return o.put("ok", false);
@@ -294,6 +299,24 @@ final class GlassHome {
                     .put("icon", Symbols.weather(w.hourCode.get(i), w.hourDay.get(i))));
         }
         o.put("hours", hours);
+        o.put("feels", HomeData.degrees(w.feels)).put("humidity", round(w.humidity)).put("wind", round(w.wind));
+        JSONArray next = new JSONArray();
+        for (HomeData.Hour h : w.next) {
+            next.put(new JSONObject().put("t", HomeData.hour(h.at)).put("temp", HomeData.degrees(h.temp))
+                    .put("icon", Symbols.weather(h.code, h.day)).put("pop", round(h.pop)));
+        }
+        o.put("next", next);
+        JSONArray week = new JSONArray();
+        for (HomeData.Day d : w.week) {
+            JSONObject j = new JSONObject().put("date", d.date).put("max", HomeData.degrees(d.max)).put("min", HomeData.degrees(d.min))
+                    .put("icon", Symbols.weather(d.code, true)).put("cond", HomeData.condition(d.code, true))
+                    .put("pop", round(d.pop)).put("wind", round(d.wind)).put("uv", round(d.uv))
+                    .put("rain", Double.isNaN(d.rain) ? "" : String.format(java.util.Locale.US, "%.1f", d.rain));
+            if (d.sunrise != 0) j.put("sunrise", Ui.time(d.sunrise));
+            if (d.sunset != 0) j.put("sunset", Ui.time(d.sunset));
+            week.put(j);
+        }
+        o.put("week", week);
         if (w.sunrise != 0) o.put("sunrise", Ui.time(w.sunrise));
         if (w.sunset != 0) o.put("sunset", Ui.time(w.sunset));
         return o;

@@ -75,10 +75,10 @@ body.nofg #time, body.nofg #stars { -webkit-mask-image: linear-gradient(180deg, 
 #sub.in { animation: msgin 1.2s ease both; }
 @keyframes msgin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 #right { display: flex; align-items: center; gap: 18px; }
-#wx { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 26px 0 18px; border-radius: 38px;
+#wx { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 26px 0 18px; border-radius: 38px;
   background: var(--glass); border: 1.5px solid var(--rim); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 30px rgba(0, 0, 0, .25); }
 #wx.hide { display: none; }
-#wxicon { width: 44px; height: 44px; filter: brightness(0) invert(1) sepia(1) hue-rotate(110deg) saturate(1.6) brightness(1.05); }
+#wxicon { width: 54px; height: 54px; margin: -4px 0; }
 #wxtemp { font: 600 40px/1 "Outfit", sans-serif; }
 #wxcity { font-size: 21px; font-weight: 600; }
 #wxcond { font-size: 18px; color: var(--dim); margin-top: 3px; }
@@ -172,3 +172,172 @@ body.sheet #stage, body.sheet #top { opacity: .0; }
 #toast { position: absolute; left: 50%; bottom: 80px; transform: translateX(-50%); padding: 16px 30px; border-radius: 30px; font-size: 22px;
   background: rgba(10, 30, 32, .85); border: 1.5px solid var(--rim); opacity: 0; transition: opacity .2s; }
 #toast.show { opacity: 1; }
+
+
+/* MARK: - Refined motion: the dock */
+
+/* The apps beside the one in focus make room for it. */
+.tile.nl { transform: translateX(-5px) scale(.97); }
+.tile.nr { transform: translateX(5px) scale(.97); }
+/* The app in focus leans in from the side the lens came from, overshoots a little and settles. */
+.tile.on.tr { animation: tiltr .52s cubic-bezier(.3, 1.2, .4, 1) both; }
+.tile.on.tl { animation: tiltl .52s cubic-bezier(.3, 1.2, .4, 1) both; }
+@keyframes tiltr { 0% { transform: perspective(760px) translateY(0) scale(1) rotateY(-13deg); }
+  55% { transform: perspective(760px) translateY(-8px) scale(1.105) rotateY(2.5deg); } 100% { transform: perspective(760px) translateY(-6px) scale(1.08) rotateY(0); } }
+@keyframes tiltl { 0% { transform: perspective(760px) translateY(0) scale(1) rotateY(13deg); }
+  55% { transform: perspective(760px) translateY(-8px) scale(1.105) rotateY(-2.5deg); } 100% { transform: perspective(760px) translateY(-6px) scale(1.08) rotateY(0); } }
+/* OK: a dip, a spring, and a ring of light leaving the lens. */
+.tile.on.press { animation: tpress .5s cubic-bezier(.3, 1.3, .5, 1) both; }
+@keyframes tpress { 0% { transform: translateY(-6px) scale(1.08); } 28% { transform: translateY(-1px) scale(.95); }
+  62% { transform: translateY(-9px) scale(1.13); } 100% { transform: translateY(-6px) scale(1.08); } }
+#sheetgrid .tile.on.press { animation: spress .5s cubic-bezier(.3, 1.3, .5, 1) both; }
+@keyframes spress { 0% { transform: scale(1.1); } 28% { transform: scale(.97); } 62% { transform: scale(1.15); } 100% { transform: scale(1.1); } }
+#ring { position: absolute; left: 0; top: 0; width: 262px; height: 162px; pointer-events: none; }
+#ring i { position: absolute; inset: 0; border-radius: 34px; border: 3px solid rgba(190, 255, 232, .9); opacity: 0;
+  box-shadow: 0 0 30px rgba(130, 255, 210, .6), inset 0 0 20px rgba(130, 255, 210, .4); }
+#ring.go i { animation: ring .6s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes ring { 0% { opacity: .95; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.32, 1.55); } }
+#lens.pulse #lensbody { animation: lpulse .5s ease-out; }
+@keyframes lpulse { 30% { transform: scale(1.06); background-color: rgba(200, 255, 235, .28); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .9), 0 0 60px rgba(130, 255, 210, .75); } }
+/* Past the last app the glass gives a little. */
+#dock.bumpr { animation: bumpr .4s cubic-bezier(.3, 1.6, .5, 1); }
+#dock.bumpl { animation: bumpl .4s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bumpr { 40% { transform: translateX(12px) scaleX(1.006); } }
+@keyframes bumpl { 40% { transform: translateX(-12px) scaleX(1.006); } }
+/* The name slides in from the side the focus went. */
+#docklabel.lr { animation: lblr .42s cubic-bezier(.2, 1, .3, 1); }
+#docklabel.ll { animation: lbll .42s cubic-bezier(.2, 1, .3, 1); }
+#docklabel.lin { animation: lblin .42s cubic-bezier(.2, 1, .3, 1); }
+@keyframes lblr { from { opacity: 0; transform: translateX(28px); } }
+@keyframes lbll { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes lblin { from { opacity: 0; transform: translateY(8px); } }
+
+/* MARK: - Weather widget */
+
+#wx { transition: transform .26s cubic-bezier(.3, 1.4, .5, 1), background .2s, border-color .2s, box-shadow .2s; }
+#wx.on { transform: scale(1.06); background: rgba(170, 255, 226, .20); border-color: rgba(200, 255, 236, .85);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .22), 0 0 44px rgba(130, 255, 210, .45), 0 12px 30px rgba(0, 0, 0, .3); }
+#wx.on .wi svg { animation: hop .6s cubic-bezier(.3, 1.6, .5, 1); }
+#wx:after { content: ""; position: absolute; left: 44px; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .55), rgba(170, 255, 226, 0) 70%); opacity: 0; pointer-events: none; }
+#wx.press { animation: wxpress .45s cubic-bezier(.3, 1.3, .5, 1); }
+#wx.press:after { animation: ripple .6s ease-out; }
+@keyframes wxpress { 0% { transform: scale(1.06); } 30% { transform: scale(.94); } 65% { transform: scale(1.1); } 100% { transform: scale(1.06); } }
+@keyframes ripple { 0% { opacity: .9; transform: scale(.2); } 100% { opacity: 0; transform: scale(7); } }
+.tb.press { animation: tbpress .42s cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes tbpress { 0% { transform: scale(1.1); } 30% { transform: scale(.9); } 65% { transform: scale(1.16); } 100% { transform: scale(1.1); } }
+@keyframes hop { 40% { transform: translateY(-5px) scale(1.12); } }
+
+/* MARK: - Animated weather icons */
+
+.wi { flex: none; width: 52px; height: 52px; }
+.wi svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wi.swap svg { animation: swap .7s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes swap { from { opacity: 0; transform: scale(.5) rotate(-20deg); } }
+.w-rays { animation: spin 24s linear infinite; }
+.w-core { animation: glow 3.6s ease-in-out infinite; }
+.w-cloud { animation: drift 6s ease-in-out infinite alternate; }
+.w-cloud2 { animation: drift 7.5s ease-in-out infinite alternate-reverse; }
+.w-drop { animation: drop 1.15s linear infinite; }
+.w-flake { animation: flake 2.6s linear infinite; }
+.w-bolt { animation: bolt 3.4s infinite; }
+.w-fog { animation: fog 3.8s ease-in-out infinite alternate; }
+.w-fog.f2 { animation-direction: alternate-reverse; }
+.w-moon { animation: moon 7s ease-in-out infinite alternate; }
+.w-star { animation: twinkle 2.6s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes glow { 50% { transform: scale(1.07); } }
+@keyframes drift { from { transform: translateX(-2.5px); } to { transform: translateX(2.5px); } }
+@keyframes drop { 0% { opacity: 0; transform: translateY(-5px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(8px); } }
+@keyframes flake { 0% { opacity: 0; transform: translate(0, -5px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(3px, 9px); } }
+@keyframes bolt { 0%, 62%, 70%, 100% { opacity: .25; } 64%, 74% { opacity: 1; } }
+@keyframes fog { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+@keyframes moon { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes twinkle { 50% { opacity: .2; } }
+/* In the panel only the big icon and the chosen day move: less for the TV to draw. */
+#wxhours .wi *, #wxweek .day:not(.on) .wi * { animation-play-state: paused; }
+
+/* MARK: - Weather panel: the whole week, grown out of the widget */
+
+#wxp { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+  background: radial-gradient(ellipse at 75% 15%, rgba(4, 16, 18, .20), rgba(4, 12, 14, .55)); }
+body.wxopen #wxp { opacity: 1; }
+body.wxopen #stage, body.wxopen #top { opacity: 0; transform: scale(.985); }
+#wxcard { position: absolute; left: 120px; top: 96px; width: 1680px; height: 888px; border-radius: 48px; opacity: 0; transform: scale(.12);
+  transition: transform .55s cubic-bezier(.2, 1.06, .3, 1), opacity .22s ease; }
+body.wxopen #wxcard { opacity: 1; transform: none; }
+#wxglass { position: absolute; inset: 0; border-radius: 48px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .05) 40%, rgba(8, 36, 40, .34));
+  -webkit-backdrop-filter: blur(26px) saturate(1.5) brightness(.85); backdrop-filter: blur(26px) saturate(1.5) brightness(.85);
+  border: 1.5px solid rgba(255, 255, 255, .26);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 30px 50px -30px rgba(255, 255, 255, .22), 0 30px 80px rgba(0, 0, 0, .35); }
+body:not(.p-noite) #wxglass { background: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(10, 34, 48, .30) 40%, rgba(6, 26, 36, .50)); }
+#wxhead { position: absolute; left: 64px; right: 64px; top: 46px; display: flex; justify-content: space-between; align-items: center; }
+#wxcityname { font: 600 34px/1 "Outfit", sans-serif; display: flex; align-items: center; }
+#wxcityname .dots { display: inline-flex; gap: 8px; margin-left: 18px; }
+#wxcityname .dots i { width: 10px; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .3); transition: width .3s; }
+#wxcityname .dots i.on { width: 26px; background: var(--mint); }
+#wxhint { font-size: 18px; color: var(--dim); }
+#wxnow { position: absolute; left: 64px; top: 124px; width: 560px; }
+.bigrow { display: flex; align-items: center; gap: 14px; margin-left: -10px; }
+.wi.big { width: 190px; height: 190px; }
+.bigtemp { font: 500 150px/1 "Outfit", sans-serif; letter-spacing: -.03em; text-shadow: 0 6px 30px rgba(0, 0, 0, .25); }
+.bigcond { font: 500 36px/1.15 "Outfit", sans-serif; margin-top: 4px; }
+.hilo { font-size: 24px; color: var(--dim); margin-top: 10px; }
+.hilo b { color: var(--ink); font-weight: 600; }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 40px; }
+.chip { padding: 16px 20px; border-radius: 22px; background: rgba(255, 255, 255, .08); border: 1.5px solid rgba(255, 255, 255, .13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+.chip span, #wxdetail .dd span { display: block; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.chip b { display: block; margin-top: 6px; font: 600 26px/1.1 "Outfit", sans-serif; }
+#wxside { position: absolute; left: 690px; right: 64px; top: 124px; }
+.wxh { font-size: 16px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; }
+#wxhours { display: flex; height: 132px; margin-bottom: 20px; border-radius: 24px; background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .10); }
+.hr { flex: 1; text-align: center; padding-top: 14px; }
+.hr .ht { font-size: 17px; color: var(--dim); }
+.hr .wi { width: 42px; height: 42px; margin: 8px auto 6px; }
+.hr .hv { font: 600 23px/1 "Outfit", sans-serif; }
+.hr .hp { font-size: 14px; color: #8fd3ff; margin-top: 6px; }
+.drop { width: 10px; height: 13px; fill: #8fd3ff; margin-right: 4px; vertical-align: -1px; }
+#wxweek { position: relative; }
+#wxsel { position: absolute; left: 0; right: 0; top: 0; height: 52px; border-radius: 18px; background: rgba(255, 255, 255, .13);
+  border: 1.5px solid rgba(255, 255, 255, .38); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), 0 0 30px rgba(130, 255, 210, .22);
+  transition: transform .4s cubic-bezier(.3, 1.35, .5, 1); }
+.day { position: relative; height: 52px; display: grid; grid-template-columns: 200px 46px 1fr 96px 52px 250px 52px; gap: 14px; align-items: center; padding: 0 22px; }
+.day .wi { width: 40px; height: 40px; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+.day.on .wi { transform: scale(1.18); }
+.dn { font: 600 24px/1 "Outfit", sans-serif; white-space: nowrap; }
+.dn small { font: 400 15px "Inter", sans-serif; color: var(--dim); margin-left: 10px; }
+.dc { font-size: 19px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
+.day.on .dc { color: var(--ink); }
+.dp { font-size: 18px; color: #8fd3ff; white-space: nowrap; }
+.dmin { font-size: 22px; color: var(--dim); text-align: right; }
+.dmax { font: 600 22px/1 "Outfit", sans-serif; }
+.bar { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); }
+.bar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; transform-origin: 0 50%; animation: grow .75s cubic-bezier(.2, 1, .3, 1) both; }
+.bar b { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff;
+  border: 3px solid rgba(8, 30, 34, .8); box-shadow: 0 0 12px rgba(255, 255, 255, .7); animation: rise .5s .7s both; }
+@keyframes grow { from { transform: scaleX(0); } }
+#wxdetail { margin-top: 14px; padding: 16px 24px; border-radius: 24px; background: rgba(255, 255, 255, .07); border: 1.5px solid rgba(255, 255, 255, .12); }
+#wxdetail.in { animation: rise .38s cubic-bezier(.2, 1, .3, 1); }
+#wxdetail .dh { font-size: 21px; color: var(--dim); }
+#wxdetail .dh span { font: 600 22px "Outfit", sans-serif; color: var(--ink); margin-right: 12px; }
+#wxdetail .dd { display: flex; gap: 40px; margin-top: 12px; }
+#wxdetail .dd b { display: block; margin-top: 5px; font: 600 22px/1 "Outfit", sans-serif; }
+.st { animation: rise .55s cubic-bezier(.2, 1, .3, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+#wxcard.cr #wxnow, #wxcard.cr #wxside { animation: slr .45s cubic-bezier(.2, 1, .3, 1); }
+#wxcard.cl #wxnow, #wxcard.cl #wxside { animation: sll .45s cubic-bezier(.2, 1, .3, 1); }
+@keyframes slr { from { opacity: 0; transform: translateX(50px); } }
+@keyframes sll { from { opacity: 0; transform: translateX(-50px); } }
+#wxcard.bump #wxweek { animation: nudge .3s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes nudge { 40% { transform: translateY(5px); } }
+body.wxopen #clock { opacity: 0; }
+.sunpath { margin-top: 20px; height: 104px; }
+.sunpath svg { width: 560px; height: 104px; overflow: visible; }
+.sunpath .hz { stroke: rgba(255, 255, 255, .16); stroke-width: 1.5; }
+.sunpath .arc { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 2; stroke-dasharray: 3 7; stroke-linecap: round; }
+.sunpath .done { fill: none; stroke: #ffd36a; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 211, 106, .6)); }
+.sunpath .sundot { fill: #ffd25e; filter: drop-shadow(0 0 10px rgba(255, 210, 94, .9)); animation: glow 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.sunpath text { fill: rgba(214, 240, 232, .7); font: 500 16px "Inter", sans-serif; }
+.sunpath .nt { fill: rgba(232, 255, 247, .85); font: 500 20px "Outfit", sans-serif; }

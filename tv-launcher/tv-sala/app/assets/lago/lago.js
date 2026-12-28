@@ -102,14 +102,17 @@ function showMessage(d) {
   }
   box.classList.remove("in"); void box.offsetWidth; box.classList.add("in");
 }
+var lastWx = {};
 window.onWeather = function () {
   var w = {};
   try { w = JSON.parse(bridge.weather()); } catch (e) {}
+  lastWx = w;
   if (!w.main || !w.main.ok) { $("#wx").classList.add("hide"); return; }
   $("#wx").classList.remove("hide");
   var r = minutes(w.main.sunrise), s = minutes(w.main.sunset);
   if (r !== null && s !== null && s > r) { sun.rise = r; sun.set = s; setPeriod(period(new Date())); }
-  $("#wxicon").src = "../symbols/" + w.main.icon + ".png";
+  Wx.put($("#wxicon"), w.main.icon);
+  Clima.update(w);
   $("#wxtemp").textContent = w.main.temp;
   $("#wxcity").textContent = w.main.city + "/AL";
   $("#wxcond").textContent = w.main.cond + "  ·  " + w.main.min + " / " + w.main.max;
@@ -209,9 +212,9 @@ function renderSheet() {
 
 // MARK: - Focus
 
-var zone = "dock", idx = { dock: 0, top: 1, sheet: 0 };
+var zone = "dock", idx = { dock: 0, top: 0, sheet: 0 }, shownDock = -1;
 try { idx.dock = +localStorage.getItem("lago.dock") || 0; } catch (e) {}
-function tops() { return Array.prototype.slice.call(document.querySelectorAll(".tb")); }
+function tops() { return Array.prototype.slice.call(document.querySelectorAll("#right .f")).filter(function (e) { return !e.classList.contains("hide"); }); }
 function list(z) { return z === "dock" ? dockTiles : z === "top" ? tops() : sheetTiles; }
 
 function paint() {
@@ -225,8 +228,28 @@ function paint() {
   document.body.classList.toggle("offdock", zone !== "dock");
   if (zone === "dock") {
     glide(cur);
-    $("#docklabel").textContent = cur.dataset.label || "";
+    var dir = shownDock < 0 ? 0 : idx.dock - shownDock;
+    shownDock = idx.dock;
+    // The tiles beside it make room, and the one in focus leans in the way the lens came from, then settles.
+    dockTiles.forEach(function (t, i) {
+      t.classList.toggle("nl", i === idx.dock - 1);
+      t.classList.toggle("nr", i === idx.dock + 1);
+      if (dir) t.classList.remove("tl", "tr");
+    });
+    if (dir) {
+      void cur.offsetWidth; cur.classList.add(dir > 0 ? "tr" : "tl");
+      clearTimeout(paint.tilt);
+      paint.tilt = setTimeout(function () { cur.classList.remove("tl", "tr"); }, 560);
+    }
+    var lab = $("#docklabel");
+    if (lab.textContent !== (cur.dataset.label || "")) {
+      lab.textContent = cur.dataset.label || "";
+      lab.classList.remove("ll", "lr", "lin"); void lab.offsetWidth;
+      lab.classList.add(dir > 0 ? "lr" : dir < 0 ? "ll" : "lin");
+    }
     try { localStorage.setItem("lago.dock", idx.dock); } catch (e) {}
+  } else {
+    dockTiles.forEach(function (t) { t.classList.remove("nl", "nr"); });
   }
   if (zone === "sheet") {
     var row = Math.floor(idx.sheet / COLS);
@@ -242,7 +265,9 @@ function move(dx, dy) {
     if (i >= 0 && i < l.length) idx.sheet = i;
     else if (dy > 0 && Math.floor(idx.sheet / COLS) < Math.floor((l.length - 1) / COLS)) idx.sheet = l.length - 1;
   } else if (dx) {
-    idx[zone] = Math.max(0, Math.min(l.length - 1, idx[zone] + dx));
+    var to = Math.max(0, Math.min(l.length - 1, idx[zone] + dx));
+    if (to === idx[zone] && zone === "dock") bump(dx);
+    idx[zone] = to;
   } else if (dy < 0) {
     if (zone === "dock") zone = "top";
   } else if (dy > 0) {
@@ -251,23 +276,52 @@ function move(dx, dy) {
   paint();
 }
 
+/** Past the last app: the glass gives a little and springs back. */
+function bump(dx) {
+  var d = $("#dock");
+  d.classList.remove("bumpl", "bumpr"); void d.offsetWidth;
+  d.classList.add(dx > 0 ? "bumpr" : "bumpl");
+}
+
+/** OK: the tile dips and springs, a ring of light leaves it, and the app opens as it does. */
+function press(el) {
+  el.classList.remove("press", "tl", "tr"); void el.offsetWidth; el.classList.add("press");
+  setTimeout(function () { el.classList.remove("press"); }, 600);
+  if (zone === "dock") {
+    var ring = $("#ring"), lens = $("#lens");
+    ring.style.transform = lens.style.transform;
+    ring.classList.remove("go"); void ring.offsetWidth; ring.classList.add("go");
+    lens.classList.remove("pulse", "flow", "flowl"); void lens.offsetWidth; lens.classList.add("pulse");
+  }
+}
+
+var pressing = false;
 function activate() {
   var cur = list(zone)[idx[zone]];
-  if (!cur) return;
+  if (!cur || pressing) return;
+  press(cur);
   if (zone === "top") {
     var act = cur.dataset.act;
-    if (act === "search") bridge.openUri("", "search");
-    else bridge.open("set-tv");
+    if (act === "weather") { setTimeout(function () { Clima.open(lastWx, cur); }, 170); return; }
+    later(function () { if (act === "search") bridge.openUri("", "search"); else bridge.open("set-tv"); });
     return;
   }
   var it = cur.item;
-  if (it.id === "all") { renderSheet(); idx.sheet = 0; zone = "sheet"; paint(); return; }
-  cur.classList.add("press");
-  bridge.open(it.id);
+  if (it.id === "all") { setTimeout(function () { renderSheet(); idx.sheet = 0; zone = "sheet"; paint(); }, 160); return; }
+  later(function () { bridge.open(it.id); });
 }
+/** Lets the press animation play before the app covers the screen. */
+function later(f) { pressing = true; setTimeout(function () { pressing = false; f(); }, 210); }
 
 document.addEventListener("keydown", function (e) {
   var d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  if (Clima.isOpen()) {
+    if (d) Clima.key(e.key);
+    else if (e.key === "Enter" || e.key === "Escape" || e.key === "Backspace") { if (!e.repeat) Clima.close(); }
+    else return;
+    e.preventDefault();
+    return;
+  }
   if (d) move(d[0], d[1]);
   else if (e.key === "Enter") { if (!e.repeat) activate(); }
   else if (e.key === "Escape" || e.key === "Backspace") window.onBack();
@@ -277,9 +331,10 @@ document.addEventListener("keydown", function (e) {
 document.addEventListener("focusin", function (e) { if (e.target && e.target.blur) e.target.blur(); });
 
 window.onBack = function () {
-  if (zone === "sheet" || zone === "top") { zone = "dock"; paint(); }
+  if (Clima.isOpen()) Clima.close();
+  else if (zone === "sheet" || zone === "top") { zone = "dock"; paint(); }
 };
-window.reset = function () { zone = "dock"; idx.sheet = 0; paint(); };
+window.reset = function () { Clima.close(); zone = "dock"; idx.sheet = 0; paint(); };
 window.onResume = function () {
   loadItems(); renderDock(); onWeather();
   if (zone === "sheet") renderSheet();
@@ -306,11 +361,28 @@ function mockBridge() {
   return {
     items: function () { return JSON.stringify(it); },
     weather: function () {
-      return JSON.stringify({ main: { ok: true, city: "Murici", temp: "26°", cond: "Poucas nuvens", icon: "partly_cloudy_night", min: "22°", max: "31°", sunrise: "05:14", sunset: "17:42" },
-        second: { ok: true, city: "Maceió", temp: "27°", cond: "Céu limpo" } });
+      return JSON.stringify({ main: mockCity("Murici", 26, "Poucas nuvens", "partly_cloudy_night", 0), second: mockCity("Maceió", 28, "Céu limpo", "clear_night", 2) });
     },
     open: function (id) { toast("Abrir " + id); }, openUri: function (p, u) { toast("Abrir " + u); }, refresh: function () {}, hasKey: function () { return false; }
   };
+}
+function mockCity(name, t, cond, icon, seed) {
+  var icons = ["sunny", "partly_cloudy_day", "rainy", "thunderstorm", "cloud", "rainy", "sunny"],
+    conds = ["Ensolarado", "Parcialmente nublado", "Chuva", "Trovoadas", "Nublado", "Pancadas de chuva", "Ensolarado"];
+  var week = [], next = [], d = new Date();
+  for (var i = 0; i < 7; i++) {
+    var k = (i + seed) % 7, dd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+    week.push({ date: dd.getFullYear() + "-" + pad(dd.getMonth() + 1) + "-" + pad(dd.getDate()), max: (30 + (k * 3) % 5) + "°", min: (21 + k % 3) + "°",
+      icon: icons[k], cond: conds[k], pop: String([5, 20, 80, 90, 40, 70, 10][k]), rain: ["0.0", "0.4", "12.6", "24.1", "1.8", "8.3", "0.0"][k],
+      wind: String(12 + k * 2), uv: String(7 + k % 5), sunrise: "05:1" + (4 + i % 3), sunset: "17:4" + (2 + i % 3) });
+  }
+  for (var j = 0; j < 24; j++) {
+    var hh = (d.getHours() + 1 + j) % 24, day = hh >= 5 && hh < 18;
+    next.push({ t: pad(hh) + ":00", temp: Math.round(t - 3 + 6 * Math.sin((hh - 9) / 24 * 2 * Math.PI)) + "°",
+      icon: j > 14 && j < 19 ? "rainy" : day ? "partly_cloudy_day" : "partly_cloudy_night", pop: String(j > 14 && j < 19 ? 60 : 5) });
+  }
+  return { ok: true, city: name, temp: t + "°", cond: cond, icon: icon, min: "22°", max: "31°", sunrise: "05:14", sunset: "17:42",
+    feels: (t + 2) + "°", humidity: "74", wind: "14", week: week, next: next };
 }
 function mockIcon(it) {
   var c = document.createElement("canvas"); c.width = 320; c.height = 180;

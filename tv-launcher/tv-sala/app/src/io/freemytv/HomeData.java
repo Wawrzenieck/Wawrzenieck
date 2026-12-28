@@ -48,8 +48,10 @@ final class HomeData {
     }
     // Both forecasts in one answer, the next 48 hours and today plus 5 days: Home Settings → Forecast switches without
     // asking again, and offline too.
-    private static final String WEATHER_QUERY = "&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,weather_code"
-            + "&hourly=temperature_2m,weather_code,is_day&timezone=auto&forecast_days=6&forecast_hours=48";
+    private static final String WEATHER_QUERY = "&current=temperature_2m,weather_code,is_day,relative_humidity_2m,apparent_temperature,wind_speed_10m"
+            + "&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,weather_code,precipitation_probability_max,"
+            + "precipitation_sum,wind_speed_10m_max,uv_index_max"
+            + "&hourly=temperature_2m,weather_code,is_day,precipitation_probability&timezone=auto&forecast_days=7&forecast_hours=48";
 
     private static String weatherPlace() {
         return Prefs.latitude() + "," + Prefs.longitude();
@@ -167,6 +169,25 @@ final class HomeData {
         final List<Double> dayMax = new ArrayList<>();
         final List<Double> dayMin = new ArrayList<>();
         final List<Integer> dayCode = new ArrayList<>();
+        // Now, for the Lago home's weather panel: feels-like, humidity (%) and wind (km/h).
+        double feels = Double.NaN, humidity = Double.NaN, wind = Double.NaN;
+        // The week from today (up to 7 days) and the next 24 hours, with everything Open-Meteo gives.
+        final List<Day> week = new ArrayList<>();
+        final List<Hour> next = new ArrayList<>();
+    }
+
+    static final class Day {
+        String date;                    // yyyy-MM-dd at the city
+        double max, min, pop, rain, wind, uv;
+        int code;
+        long sunrise, sunset;
+    }
+
+    static final class Hour {
+        long at;
+        double temp, pop;
+        int code;
+        boolean day;
     }
 
     private static HomeData instance;
@@ -370,6 +391,9 @@ final class HomeData {
         w.temp = current.getDouble("temperature_2m");
         w.code = current.getInt("weather_code");
         w.isDay = current.optInt("is_day", 1) == 1;
+        w.feels = current.optDouble("apparent_temperature");
+        w.humidity = current.optDouble("relative_humidity_2m");
+        w.wind = current.optDouble("wind_speed_10m");
         JSONObject daily = o.getJSONObject("daily");
         w.max = daily.getJSONArray("temperature_2m_max").getDouble(0);
         w.min = daily.getJSONArray("temperature_2m_min").getDouble(0);
@@ -381,10 +405,19 @@ final class HomeData {
             JSONArray temps = hourly.getJSONArray("temperature_2m");
             JSONArray codes = hourly.getJSONArray("weather_code");
             JSONArray days = hourly.optJSONArray("is_day");
+            JSONArray pops = hourly.optJSONArray("precipitation_probability");
             long now = System.currentTimeMillis();
-            for (int i = 0; i < times.length() && w.hours.size() < 6; i++) {
+            for (int i = 0; i < times.length() && w.next.size() < 24; i++) {
                 long at = localTime(times.getString(i), zone);
                 if (at <= now) continue;
+                Hour h = new Hour();
+                h.at = at;
+                h.temp = temps.getDouble(i);
+                h.code = codes.getInt(i);
+                h.day = days == null || days.optInt(i, 1) == 1;
+                h.pop = pops == null ? Double.NaN : pops.optDouble(i);
+                w.next.add(h);
+                if (w.hours.size() >= 6) continue;
                 w.hours.add(at);
                 w.hourTemp.add(temps.getDouble(i));
                 w.hourCode.add(codes.getInt(i));
@@ -402,6 +435,25 @@ final class HomeData {
             w.dayMax.add(highs.optDouble(i));
             w.dayMin.add(lows.optDouble(i));
             w.dayCode.add(codes.optInt(i, -1));
+        }
+        JSONArray pops = daily.optJSONArray("precipitation_probability_max"), rains = daily.optJSONArray("precipitation_sum"),
+                winds = daily.optJSONArray("wind_speed_10m_max"), uvs = daily.optJSONArray("uv_index_max"),
+                rises = daily.optJSONArray("sunrise"), sets = daily.optJSONArray("sunset");
+        for (int i = 0; codes != null && i < dates.length() && w.week.size() < 7; i++) {
+            String date = dates.getString(i);
+            if (localTime(date + "T23:59", zone) <= now) continue;   // a day already over (a forecast kept offline)
+            Day d = new Day();
+            d.date = date;
+            d.max = highs.optDouble(i);
+            d.min = lows.optDouble(i);
+            d.code = codes.optInt(i, -1);
+            d.pop = pops == null ? Double.NaN : pops.optDouble(i);
+            d.rain = rains == null ? Double.NaN : rains.optDouble(i);
+            d.wind = winds == null ? Double.NaN : winds.optDouble(i);
+            d.uv = uvs == null ? Double.NaN : uvs.optDouble(i);
+            d.sunrise = rises == null ? 0 : localTime(rises.getString(i), zone);
+            d.sunset = sets == null ? 0 : localTime(sets.getString(i), zone);
+            w.week.add(d);
         }
         return w;
     }
