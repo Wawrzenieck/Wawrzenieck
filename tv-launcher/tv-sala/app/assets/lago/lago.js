@@ -53,7 +53,7 @@ document.body.classList.add("nofg");
 function frost() {
   var d = $("#dock"), w = d.offsetWidth, h = d.offsetHeight;
   if (!bgs[front].naturalWidth || !w) return;
-  pane($("#dockblur"), (1920 - w) / 2, $("#dockzone").offsetTop, w, h, "blur(4px) saturate(1.7) brightness(1.25)");
+  pane($("#dockblur"), (1920 - w) / 2, $("#dockzone").offsetTop, w, h, "blur(4px) saturate(1.5) brightness(1.15)");
   pane($("#wxblur"), 120, 96, 1680, 888, "blur(7px) saturate(1.5) brightness(.62)");
 }
 function pane(c, x, y, w, h, filter) {
