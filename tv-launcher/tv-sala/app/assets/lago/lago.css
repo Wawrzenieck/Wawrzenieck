@@ -18,8 +18,8 @@ img { display: block; }
 .f { outline: none; }
 
 /* MARK: - The scene (background, clock, rocks in front of it) */
-#scene { position: absolute; inset: -24px; will-change: transform; animation: drift 60s ease-in-out infinite alternate; }
-@keyframes drift { from { transform: translate3d(-10px, 0, 0) scale(1.02); } to { transform: translate3d(10px, -6px, 0) scale(1.035); } }
+/* It stays still: a scene that moves has the TV draw the whole screen again at every frame. */
+#scene { position: absolute; inset: -24px; }
 /* Two of each, so one lake fades into the next as the day goes on. */
 .bgl, .fgl { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 3s ease; }
 .fgl { pointer-events: none; }
@@ -35,26 +35,28 @@ body:not(.p-noite) #stars { opacity: 0; }
 #clock { position: absolute; left: 0; right: 0; top: 236px; text-align: center; }
 #date { font: 500 34px/1 "Outfit", sans-serif; letter-spacing: .06em; color: rgba(225, 255, 244, .86); margin-bottom: -6px;
   text-shadow: 0 2px 18px rgba(0, 0, 0, .45); }
-#time { font: 600 400px/1 "Outfit", sans-serif; letter-spacing: -.02em; display: inline-flex; align-items: baseline;
-  /* Glass: a light mint gradient that fades into the lake, a fine bright rim and a soft glow. */
+#time { font: 600 400px/1 "Outfit", sans-serif; letter-spacing: -.02em; display: inline-flex; align-items: baseline; }
+/* Glass: a light mint gradient that fades into the lake, a fine bright rim and a soft glow. On each piece, so that the
+   colon can blink in a layer of its own without the big digits being drawn again. */
+.tg { display: inline-block;
   background: linear-gradient(180deg, rgba(236, 255, 248, .80) 0%, rgba(175, 250, 222, .58) 34%, rgba(100, 230, 188, .34) 68%, rgba(60, 200, 160, .14) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-/* The glow sits on a wrapper: on the clipped text itself Chromium draws it as a box. */
-#timewrap { display: inline-block; filter: drop-shadow(0 0 26px rgba(120, 255, 205, .30)) drop-shadow(0 0 2px rgba(220, 255, 244, .5)); }
+#timewrap { display: inline-block; will-change: transform; }
+#colon { display: inline-block; }
+#hh, #mm, #colon .tg { filter: drop-shadow(0 0 26px rgba(120, 255, 205, .30)) drop-shadow(0 0 2px rgba(220, 255, 244, .5)); }
 /* By day the glass turns clear and white, at sunset it warms, at dawn it goes rosy. */
-body.p-dia #time { background-image: linear-gradient(180deg, rgba(255, 255, 255, .92) 0%, rgba(240, 252, 255, .66) 40%, rgba(215, 245, 255, .38) 72%, rgba(200, 240, 255, .16) 100%); }
-body.p-dia #timewrap { filter: drop-shadow(0 6px 28px rgba(5, 40, 70, .55)) drop-shadow(0 1px 3px rgba(5, 40, 70, .35)); }
-body.p-pordosol #time { background-image: linear-gradient(180deg, rgba(255, 248, 236, .92) 0%, rgba(255, 214, 180, .66) 40%, rgba(255, 170, 140, .38) 72%, rgba(240, 130, 120, .16) 100%); }
-body.p-pordosol #timewrap { filter: drop-shadow(0 0 26px rgba(255, 170, 110, .30)) drop-shadow(0 4px 20px rgba(60, 20, 40, .40)); }
-body.p-amanhecer #time { background-image: linear-gradient(180deg, rgba(255, 250, 248, .92) 0%, rgba(255, 222, 228, .64) 40%, rgba(225, 205, 245, .38) 72%, rgba(200, 190, 240, .16) 100%); }
-body.p-amanhecer #timewrap { filter: drop-shadow(0 6px 28px rgba(60, 40, 100, .50)) drop-shadow(0 1px 3px rgba(60, 40, 100, .35)); }
-#time { transition: filter 3s; }
+body.p-dia .tg { background-image: linear-gradient(180deg, rgba(255, 255, 255, .92) 0%, rgba(240, 252, 255, .66) 40%, rgba(215, 245, 255, .38) 72%, rgba(200, 240, 255, .16) 100%); }
+body.p-dia #hh, body.p-dia #mm, body.p-dia #colon .tg { filter: drop-shadow(0 6px 28px rgba(5, 40, 70, .55)) drop-shadow(0 1px 3px rgba(5, 40, 70, .35)); }
+body.p-pordosol .tg { background-image: linear-gradient(180deg, rgba(255, 248, 236, .92) 0%, rgba(255, 214, 180, .66) 40%, rgba(255, 170, 140, .38) 72%, rgba(240, 130, 120, .16) 100%); }
+body.p-pordosol #hh, body.p-pordosol #mm, body.p-pordosol #colon .tg { filter: drop-shadow(0 0 26px rgba(255, 170, 110, .30)) drop-shadow(0 4px 20px rgba(60, 20, 40, .40)); }
+body.p-amanhecer .tg { background-image: linear-gradient(180deg, rgba(255, 250, 248, .92) 0%, rgba(255, 222, 228, .64) 40%, rgba(225, 205, 245, .38) 72%, rgba(200, 190, 240, .16) 100%); }
+body.p-amanhecer #hh, body.p-amanhecer #mm, body.p-amanhecer #colon .tg { filter: drop-shadow(0 6px 28px rgba(60, 40, 100, .50)) drop-shadow(0 1px 3px rgba(60, 40, 100, .35)); }
 body:not(.p-noite) #date, body:not(.p-noite) #greet, body:not(.p-noite) #sub, body:not(.p-noite) #docklabel { text-shadow: 0 1px 3px rgba(0, 0, 0, .45), 0 2px 18px rgba(0, 0, 0, .40); }
 body:not(.p-noite) #sub { color: rgba(255, 255, 255, .92); }
 body:not(.p-noite) #sub .ref { color: #fff; }
 body:not(.p-noite) #wx, body:not(.p-noite) .tb { background: rgba(10, 30, 50, .28); }
-#colon { margin: 0 -.02em; transform: translateY(-.06em); animation: breathe 2s ease-in-out infinite; }
+#colon { margin: 0 -.02em; transform: translateY(-.06em); will-change: opacity; animation: breathe 2s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 /* No rocks picture: the digits sink into mist instead. */
 body.nofg #time, body.nofg #stars { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 92%); mask-image: linear-gradient(180deg, #000 55%, transparent 92%); }
@@ -98,13 +100,14 @@ body.sheet #clock { opacity: 0; }
 #dockzone { position: absolute; left: 0; right: 0; top: 826px; display: flex; flex-direction: column; align-items: center; }
 #dock { position: relative; padding: 22px 26px; border-radius: 46px; max-width: 1776px; }
 #dockglass { position: absolute; inset: 0; border-radius: 46px;
-  /* Liquid glass: almost clear, the lake blurred and brightened behind it, a light rim that catches the top edge. */
+  /* Liquid glass: almost clear, the lake blurred and brightened behind it (frost() in lago.js: painted once, where
+     backdrop-filter would blur it again at every frame), a light rim that catches the top edge. */
   background: linear-gradient(180deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, .04) 50%, rgba(190, 255, 232, .08) 100%);
-  -webkit-backdrop-filter: blur(14px) saturate(1.7) brightness(1.25); backdrop-filter: blur(14px) saturate(1.7) brightness(1.25);
   border: 1.5px solid rgba(255, 255, 255, .22);
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(190, 255, 232, .25),
     inset 0 18px 30px -18px rgba(255, 255, 255, .30), inset 0 -20px 34px -20px rgba(140, 255, 215, .22),
     0 16px 40px rgba(0, 0, 0, .18); }
+#dockblur, #wxblur { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: inherit; }
 /* The specular highlight on the top edge: it slides to the app in focus, as light bending through the glass. */
 #dockshine { position: absolute; left: 0; top: 0; width: 420px; height: 3px; margin-left: -210px; border-radius: 3px; pointer-events: none;
   background: radial-gradient(50% 100% at 50% 50%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0));
@@ -135,7 +138,7 @@ body.offdock #lens, body.offdock #dockshine { opacity: 0; }
 #docktrack { position: relative; display: flex; gap: 20px; }
 .tile { position: relative; z-index: 1; flex: none; width: 222px; height: 125px; border-radius: 26px; overflow: hidden;
   background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .10);
-  transition: transform .22s cubic-bezier(.3, 1.4, .5, 1), box-shadow .2s var(--ease), border-color .2s; }
+  transition: transform .22s cubic-bezier(.3, 1.4, .5, 1); }
 .tile img.banner { width: 100%; height: 100%; object-fit: cover; }
 .tile .ico { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 20px; }
 .tile .nm { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 19px; font-weight: 600; color: var(--ink); display: none; }
@@ -268,7 +271,6 @@ body.wxopen #stage, body.wxopen #top { opacity: 0; transform: scale(.985); }
 body.wxopen #wxcard { opacity: 1; transform: none; }
 #wxglass { position: absolute; inset: 0; border-radius: 48px;
   background: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .05) 40%, rgba(8, 36, 40, .34));
-  -webkit-backdrop-filter: blur(26px) saturate(1.5) brightness(.85); backdrop-filter: blur(26px) saturate(1.5) brightness(.85);
   border: 1.5px solid rgba(255, 255, 255, .26);
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 30px 50px -30px rgba(255, 255, 255, .22), 0 30px 80px rgba(0, 0, 0, .35); }
 body:not(.p-noite) #wxglass { background: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(10, 34, 48, .30) 40%, rgba(6, 26, 36, .50)); }
@@ -292,8 +294,8 @@ body:not(.p-noite) #wxglass { background: linear-gradient(160deg, rgba(255, 255,
 .chip b { display: block; margin-top: 6px; font: 600 26px/1.1 "Outfit", sans-serif; }
 #wxside { position: absolute; left: 690px; right: 64px; top: 124px; }
 .wxh { font-size: 16px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; }
-#wxhours { display: flex; height: 132px; margin-bottom: 20px; border-radius: 24px; background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .10); }
-.hr { flex: 1; text-align: center; padding-top: 14px; }
+#wxhours { display: flex; height: 146px; margin-bottom: 16px; border-radius: 24px; background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .10); }
+.hr { flex: 1; text-align: center; padding-top: 12px; }
 .hr .ht { font-size: 17px; color: var(--dim); }
 .hr .wi { width: 42px; height: 42px; margin: 8px auto 6px; }
 .hr .hv { font: 600 23px/1 "Outfit", sans-serif; }
@@ -359,12 +361,12 @@ body.wxopen #clock { opacity: 0; }
 .tile.card.wordmark .face { bottom: 0; }
 .tile.card .logo { max-width: 66%; max-height: 58%; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .38)); }
 .tile.card.wordmark .logo { max-width: 74%; max-height: 46%; }
-.tile.card.brand .logo { filter: brightness(0) invert(1) drop-shadow(0 3px 6px rgba(0, 0, 0, .35)); }
+.tile.card.brand.ink .logo { filter: brightness(0) invert(1) drop-shadow(0 3px 6px rgba(0, 0, 0, .35)); }
 .tile.card .appico { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 6px 14px rgba(0, 0, 0, .42), 0 0 0 1px rgba(255, 255, 255, .18); }
 #sheetgrid .tile.card .appico { width: 76px; height: 76px; border-radius: 19px; }
-.tile.card .nm { display: block; bottom: 9px; font: 600 17px/1 "Outfit", sans-serif; letter-spacing: .02em; color: rgba(255, 255, 255, .92);
+.tile.card .nm { display: block; bottom: 6px; font: 600 17px/1.35 "Outfit", sans-serif; letter-spacing: .02em; color: rgba(255, 255, 255, .92);
   text-shadow: 0 1px 4px rgba(0, 0, 0, .45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 12px; }
-#sheetgrid .tile.card .nm { font-size: 19px; bottom: 11px; }
+#sheetgrid .tile.card .nm { font-size: 19px; bottom: 8px; }
 .tile.card.wordmark .nm { display: none; }
 /* Depth: the logo floats above its card, so in focus it rises a little more than the card does. */
 .tile.card:after { opacity: .38; }
@@ -400,7 +402,7 @@ body.resina .tile.card:after { opacity: 1; height: 50%;
 body.resina .tile.card .face { transform: translateY(3px) scale(.92); }
 body.resina .tile.card .logo { filter: drop-shadow(0 12px 7px rgba(0, 0, 0, .48)) brightness(.96);
   -webkit-box-reflect: below 2px linear-gradient(transparent 72%, rgba(255, 255, 255, .13)); }
-body.resina .tile.card.brand .logo { filter: brightness(0) invert(1) drop-shadow(0 12px 7px rgba(0, 0, 0, .4)) opacity(.95); }
+body.resina .tile.card.brand.ink .logo { filter: brightness(0) invert(1) drop-shadow(0 12px 7px rgba(0, 0, 0, .4)) opacity(.95); }
 body.resina .tile.card .appico { -webkit-box-reflect: below 2px linear-gradient(transparent 72%, rgba(255, 255, 255, .12)); }
 body.resina .tile.card .nm { text-shadow: 0 1px 0 rgba(255, 255, 255, .25), 0 2px 5px rgba(0, 0, 0, .5); }
 /* In focus the block comes up to the light and the logo rises toward the surface. */

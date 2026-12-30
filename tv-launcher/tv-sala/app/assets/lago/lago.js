@@ -39,6 +39,7 @@ function setPeriod(p) {
     bgs[front].classList.remove("ok"); fgs[front].classList.remove("ok");
     front = next;
     document.body.classList.remove("nofg");
+    frost();
   }
   b.onload = both; f.onload = both;
   f.onerror = function () { document.body.classList.add("nofg"); both(); };
@@ -47,6 +48,24 @@ function setPeriod(p) {
   f.src = "fg-" + p + ".png";
 }
 document.body.classList.add("nofg");
+
+/** The lake as seen through the dock's and the panel's glass: blurred once into a small canvas. */
+function frost() {
+  var d = $("#dock"), w = d.offsetWidth, h = d.offsetHeight;
+  if (!bgs[front].naturalWidth || !w) return;
+  pane($("#dockblur"), (1920 - w) / 2, $("#dockzone").offsetTop, w, h, "blur(4px) saturate(1.7) brightness(1.25)");
+  pane($("#wxblur"), 120, 96, 1680, 888, "blur(7px) saturate(1.5) brightness(.62)");
+}
+function pane(c, x, y, w, h, filter) {
+  var k = 1 / 4, g = c.getContext("2d");
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  // As object-fit: cover does in the scene, 24 px larger than the screen on each side.
+  var W = 1968, s = Math.max(W / 1920, 1128 / 1080), iw = 1920 * s, ih = 1080 * s;
+  g.filter = filter;
+  [bgs[front], fgs[front]].forEach(function (img) {
+    if (img.naturalWidth) g.drawImage(img, ((1920 - iw) / 2 - x) * k, ((1080 - ih) / 2 - y) * k, iw * k, ih * k);
+  });
+}
 
 (function stars() {
   var box = $("#stars");
@@ -161,13 +180,14 @@ function lookOf(t, img) {
     c.width = w; c.height = h;
     var g = c.getContext("2d");
     g.drawImage(img, 0, 0, w, h);
-    var px = g.getImageData(0, 0, w, h).data, ink = 0, sat = 0;
+    var px = g.getImageData(0, 0, w, h).data, ink = 0, sat = 0, lum = 0;
     for (var i = 0; i < px.length; i += 4) {
       if (px[i + 3] < 128) continue;
       var mx = Math.max(px[i], px[i + 1], px[i + 2]), mn = Math.min(px[i], px[i + 1], px[i + 2]);
-      ink++; sat += mx ? (mx - mn) / mx : 0;
+      ink++; sat += mx ? (mx - mn) / mx : 0; lum += mx / 255;
     }
     colored = ink > 0 && sat / ink > 0.35;
+    if (!colored && lum / Math.max(1, ink) < .7) t.classList.add("ink");   // a dark logo is drawn in white; a light one stays as it is
   } catch (e) {}
   t.classList.add(colored ? "dark" : "brand");
 }
@@ -186,7 +206,7 @@ function tile(it) {
     t.style.setProperty("--rb1", alpha(color, .74));                       // resin: the brand color, see-through
     t.style.setProperty("--rb2", shade(color, -.55).replace("rgb", "rgba").replace(")", ",.9)"));
     var face = el("div", "face"), img = el("img", "logo"), nm = el("div", "nm");
-    nm.textContent = it.label;
+    nm.textContent = shortName(it.label);
     img.crossOrigin = "anonymous";
     img.onload = function () { if (!t.classList.contains("icon")) lookOf(t, img); };
     img.onerror = function () {
@@ -212,6 +232,12 @@ function tile(it) {
   return t;
 }
 
+/** Whole words that fit on a card: "BrowseHere Navegador TV" reads "BrowseHere". */
+function shortName(s) {
+  while (s.length > 18 && s.indexOf(" ") > 0) s = s.slice(0, s.lastIndexOf(" "));
+  return s;
+}
+
 var dockTiles = [];
 function renderDock() {
   var track = $("#docktrack");
@@ -225,6 +251,7 @@ function renderDock() {
   dockTiles.push(all);
   dockTiles.forEach(function (t) { track.appendChild(t); });
   lensAt = null;
+  frost();
 }
 
 /** Moves the glass lens and the edge highlight to the tile in focus; the lens stretches the way it goes. */
@@ -247,7 +274,8 @@ var sheetTiles = [], COLS = 6;
 function renderSheet() {
   var grid = $("#sheetgrid");
   grid.innerHTML = "";
-  var list = apps().slice().sort(byName)
+  // The settings app is the "Ajustes da TV" below.
+  var list = apps().filter(function (a) { return a.pkg !== "com.android.tv.settings"; }).sort(byName)
     .concat(items.filter(function (it) { return it.kind === "live" || it.kind === "input"; }))
     .concat(items.filter(function (it) { return it.kind === "setting"; }));
   sheetTiles = list.map(tile);

@@ -7,13 +7,12 @@
 <link rel="stylesheet" href="lago.css">
 </head>
 <body class="resina">
-<!-- The scene drifts as one piece, so the clock always stays behind the same rocks. -->
 <div id="scene">
   <img class="bgl" alt=""><img class="bgl" alt="">
   <div id="stars"></div>
   <div id="clock">
     <div id="date"></div>
-    <div id="timewrap"><div id="time"><span id="hh">--</span><span id="colon">:</span><span id="mm">--</span></div></div>
+    <div id="timewrap"><div id="time"><span id="hh" class="tg">--</span><span id="colon"><span class="tg">:</span></span><span id="mm" class="tg">--</span></div></div>
   </div>
   <img class="fgl" alt=""><img class="fgl" alt="">
 </div>
@@ -34,7 +33,7 @@
 
 <main id="stage">
   <section id="dockzone">
-    <div id="dock"><div id="dockglass"></div><div id="dockglint"></div><div id="lens"><div id="lensbody"></div></div><div id="ring"><i></i></div><div id="docktrack"></div><div id="dockshine"></div></div>
+    <div id="dock"><canvas id="dockblur"></canvas><div id="dockglass"></div><div id="dockglint"></div><div id="lens"><div id="lensbody"></div></div><div id="ring"><i></i></div><div id="docktrack"></div><div id="dockshine"></div></div>
     <div id="docklabel"></div>
   </section>
 </main>
@@ -46,7 +45,7 @@
 </div>
 <div id="wxp">
   <div id="wxcard">
-    <div id="wxglass"></div>
+    <canvas id="wxblur"></canvas><div id="wxglass"></div>
     <div id="wxhead"><div id="wxcityname"></div><div id="wxhint">▲▼ dias&nbsp;&nbsp;·&nbsp;&nbsp;◀▶ cidade&nbsp;&nbsp;·&nbsp;&nbsp;Voltar fecha</div></div>
     <section id="wxnow"></section>
     <section id="wxside">

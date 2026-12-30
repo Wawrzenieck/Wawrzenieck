@@ -236,7 +236,7 @@ final class HomeData {
             String w2 = cache.getString("weather2", null);
             if (hasSecond() && w2 != null && secondPlace().equals(cache.getString("weather2Place", ""))) {
                 weather2 = parseWeather(w2);
-                weather2At = cache.getLong("weather2At", 0);
+                weather2At = WEATHER_QUERY.equals(cache.getString("weather2Query", "")) ? cache.getLong("weather2At", 0) : 0;
             }
         } catch (Exception ignored) {}
         // As for the picks: a fetch made before the Wi-Fi is up (the TV just started) is tried again when it comes.
@@ -329,7 +329,8 @@ final class HomeData {
                 String body = get(secondUrl());
                 weather2 = parseWeather(body);
                 weather2At = System.currentTimeMillis();
-                cache.edit().putString("weather2", body).putLong("weather2At", weather2At).putString("weather2Place", secondPlace()).apply();
+                cache.edit().putString("weather2", body).putLong("weather2At", weather2At).putString("weather2Place", secondPlace())
+                        .putString("weather2Query", WEATHER_QUERY).apply();
                 notifyListeners();
             } catch (Exception e) {
                 weather2FailedAt = System.currentTimeMillis();
