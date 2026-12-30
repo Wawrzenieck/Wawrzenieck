@@ -146,8 +146,7 @@ body.offdock #lens, body.offdock #dockshine { opacity: 0; }
 .tile.plain .nm { display: block; }
 .tile.sym { display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04)); border-color: rgba(255, 255, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
 .tile.sym img { width: 58px; height: 58px; filter: brightness(0) invert(1); opacity: .92; }
-.tile.on { transform: translateY(-6px) scale(1.08); z-index: 2; border-color: rgba(255, 255, 255, .7);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
+.tile.on { transform: translateY(-6px) scale(1.08); z-index: 2; }
 #sheetgrid .tile.on { transform: scale(1.1); box-shadow: 0 0 0 3px rgba(160, 255, 222, .75), 0 0 46px rgba(120, 255, 205, .55), 0 18px 36px rgba(0, 0, 0, .5); }
 .tile .sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .28) 48%, transparent 62%);
   transform: translateX(-120%); pointer-events: none; }
@@ -372,7 +371,6 @@ body.wxopen #clock { opacity: 0; }
 .tile.card:after { opacity: .38; }
 .tile.card.on:after { opacity: 1; }
 .tile.card.on .face { transform: translateY(-3px) scale(1.07); }
-.tile.card.on { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .6), inset 0 -12px 20px -8px rgba(0, 0, 0, .3), 0 18px 34px rgba(0, 0, 0, .45), 0 0 42px var(--glow); }
 #sheetgrid .tile.card.on { box-shadow: 0 0 0 3px rgba(255, 255, 255, .75), 0 18px 36px rgba(0, 0, 0, .5), 0 0 46px var(--glow); }
 
 /* MARK: - Liquid glass depth (body.resina): each logo set deep inside a thick block of liquid glass */
@@ -406,9 +404,6 @@ body.resina .tile.card.brand.ink .logo { filter: brightness(0) invert(1) drop-sh
 body.resina .tile.card .appico { -webkit-box-reflect: below 2px linear-gradient(transparent 72%, rgba(255, 255, 255, .12)); }
 body.resina .tile.card .nm { text-shadow: 0 1px 0 rgba(255, 255, 255, .25), 0 2px 5px rgba(0, 0, 0, .5); }
 /* In focus the block comes up to the light and the logo rises toward the surface. */
-body.resina .tile.card.on { box-shadow: inset 0 2px 1px #fff, inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 0 26px 4px rgba(0, 0, 0, .3),
-    inset 9px 0 12px -7px rgba(255, 255, 255, .48), inset -8px 0 10px -7px rgba(255, 255, 255, .26),
-    inset 0 -2px 1px rgba(255, 255, 255, .45), 0 9px 0 -1px var(--rside), 0 22px 36px rgba(0, 0, 0, .5), 0 0 46px var(--glow); }
 body.resina .tile.card.on .face { transform: translateY(0) scale(.99); }
 /* Parallax while the lens lands: the logo, deeper than the surface, lags behind it and then settles. */
 body.resina .tile.card.on.tr .face { animation: deepr .62s cubic-bezier(.3, 1.2, .4, 1) both; }
@@ -416,3 +411,14 @@ body.resina .tile.card.on.tl .face { animation: deepl .62s cubic-bezier(.3, 1.2,
 @keyframes deepr { 0% { transform: translate(-12px, 3px) scale(.92); } 60% { transform: translate(2px, -1px) scale(1); } 100% { transform: translateY(0) scale(.99); } }
 @keyframes deepl { 0% { transform: translate(12px, 3px) scale(.92); } 60% { transform: translate(-2px, -1px) scale(1); } 100% { transform: translateY(0) scale(.99); } }
 body.resina .tile.card .sheen { background: linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, .5) 47%, rgba(255, 255, 255, .12) 52%, transparent 60%); }
+
+/* MARK: - Smooth on the TV: nothing on the dock is drawn again when the focus moves */
+
+/* Each piece is a layer the GPU only slides (a card's blurred shadows took the TV 150 ms to draw again at every step),
+   so what focus adds is a transform here and the light of the lens, never another shadow or border on the card. */
+#docktrack .tile, #docktrack .face, #docktrack .nm, #docktrack .sheen, #lens, #lensbody, #dockshine { will-change: transform; }
+#ring i { will-change: transform, opacity; }
+#docktrack .tile:after { will-change: opacity; }
+/* The app's color, glowing around the lens: a plain gradient, cheap to paint when it changes. */
+#lens:before { content: ""; position: absolute; inset: -46px -52px; border-radius: 80px;
+  background: radial-gradient(50% 50% at 50% 50%, var(--lg, rgba(130, 255, 210, .5)) 45%, rgba(0, 0, 0, 0) 100%); opacity: .75; }

@@ -180,13 +180,13 @@ function lookOf(t, img) {
     c.width = w; c.height = h;
     var g = c.getContext("2d");
     g.drawImage(img, 0, 0, w, h);
-    var px = g.getImageData(0, 0, w, h).data, ink = 0, sat = 0, lum = 0;
+    var px = g.getImageData(0, 0, w, h).data, ink = 0, sat = 0, lum = 0, vivid = 0;
     for (var i = 0; i < px.length; i += 4) {
       if (px[i + 3] < 128) continue;
       var mx = Math.max(px[i], px[i + 1], px[i + 2]), mn = Math.min(px[i], px[i + 1], px[i + 2]);
-      ink++; sat += mx ? (mx - mn) / mx : 0; lum += mx / 255;
+      ink++; sat += mx ? (mx - mn) / mx : 0; lum += mx / 255; if (mx > 60 && mx - mn > mx * .6) vivid++;
     }
-    colored = ink > 0 && sat / ink > 0.35;
+    colored = ink > 0 && (sat / ink > 0.35 || vivid / ink > 0.15);
     if (!colored && lum / Math.max(1, ink) < .7) t.classList.add("ink");   // a dark logo is drawn in white; a light one stays as it is
   } catch (e) {}
   t.classList.add(colored ? "dark" : "brand");
@@ -259,6 +259,7 @@ var lensAt = null;
 function glide(t) {
   var lens = $("#lens"), x = t.offsetLeft + 26 + t.offsetWidth / 2, y = 22 + t.offsetHeight / 2;
   lens.style.transform = "translate(" + (x - 131) + "px," + (y - 81 - 6) + "px)";
+  lens.style.setProperty("--lg", t.style.getPropertyValue("--glow") || "rgba(130, 255, 210, .4)");
   $("#dockshine").style.transform = "translateX(" + x + "px)";
   if (lensAt === null) { lens.classList.add("still"); void lens.offsetWidth; lens.classList.remove("still"); }
   else if (lensAt !== x) {

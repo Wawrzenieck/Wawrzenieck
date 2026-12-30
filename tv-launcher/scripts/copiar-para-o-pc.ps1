@@ -11,7 +11,11 @@ $zip = Join-Path $tmp "repo.zip"
 Invoke-WebRequest "https://codeload.github.com/wawrzenieck/wawrzenieck/zip/$Commit" -OutFile $zip -UseBasicParsing
 Expand-Archive $zip -DestinationPath $tmp -Force
 $origem = Get-ChildItem $tmp -Directory | Where-Object { Test-Path (Join-Path $_.FullName "tv-launcher") } | Select-Object -First 1
+# Os enderecos e caminhos deste PC (scripts\ambiente.bat) ficam como estao.
+$amb = Join-Path $Destino "scripts\ambiente.bat"; $guardado = $null
+if (Test-Path $amb) { $guardado = [IO.File]::ReadAllBytes($amb) }
 Copy-Item (Join-Path $origem.FullName "tv-launcher\*") $Destino -Recurse -Force
+if ($guardado) { [IO.File]::WriteAllBytes($amb, $guardado) }
 
 Write-Host "Juntando os arquivos deste PC..."
 $ks = Join-Path $pt "freemytv.keystore"
