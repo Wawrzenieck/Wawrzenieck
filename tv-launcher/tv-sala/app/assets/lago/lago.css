@@ -422,3 +422,53 @@ body.resina .tile.card .sheen { background: linear-gradient(115deg, transparent 
 /* The app's color, glowing around the lens: a plain gradient, cheap to paint when it changes. */
 #lens:before { content: ""; position: absolute; inset: -46px -52px; border-radius: 80px;
   background: radial-gradient(50% 50% at 50% 50%, var(--lg, rgba(130, 255, 210, .5)) 45%, rgba(0, 0, 0, 0) 100%); opacity: .75; }
+
+/* MARK: - Search panel (busca.js) */
+
+#sbp { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s ease; background: rgba(4, 12, 14, .42); }
+body.sbopen #sbp { opacity: 1; }
+body.sbopen #stage, body.sbopen #top { opacity: 0; transform: scale(.985); }
+body.sbopen #clock { opacity: 0; }
+#sbcard { position: absolute; left: 120px; top: 96px; width: 1680px; height: 888px; border-radius: 48px; transform: translateY(-40px) scale(.94);
+  transition: transform .42s cubic-bezier(.2, 1.06, .3, 1); will-change: transform; }
+body.sbopen #sbcard { transform: none; }
+#sbblur { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: inherit; }
+#sbglass { position: absolute; inset: 0; border-radius: 48px; border: 1.5px solid rgba(255, 255, 255, .26);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .13), rgba(10, 34, 40, .22) 40%, rgba(6, 26, 32, .44));
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 30px 50px -30px rgba(255, 255, 255, .22), 0 30px 80px rgba(0, 0, 0, .35); }
+#sbfield { position: absolute; left: 64px; top: 60px; right: 64px; height: 104px; border-radius: 34px; padding: 0 34px; display: flex; align-items: center; gap: 24px;
+  background: rgba(255, 255, 255, .09); border: 1.5px solid rgba(255, 255, 255, .24); box-shadow: inset 0 2px 10px rgba(0, 0, 0, .28); overflow: hidden; }
+#sbfield svg { width: 42px; height: 42px; flex: none; fill: none; stroke: var(--mint); stroke-width: 2.4; stroke-linecap: round; }
+#sbq { font: 500 44px/1.2 "Outfit", sans-serif; white-space: pre; }
+#sbfield i { width: 3px; height: 50px; margin-left: -18px; background: var(--mint); border-radius: 2px; animation: caret 1.1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+#sbfield em { display: none; font: 400 34px "Outfit", sans-serif; color: var(--dim); }
+#sbfield.empty em { display: block; }
+#sbkeys { position: absolute; left: 64px; top: 214px; width: 870px; height: 430px; }
+#sbhl { position: absolute; left: 0; top: 0; height: 78px; border-radius: 22px; background: rgba(170, 255, 226, .92); box-shadow: 0 0 34px rgba(130, 255, 210, .5);
+  transition: transform .16s cubic-bezier(.3, 1.3, .5, 1), opacity .15s; will-change: transform; }
+#sbhl.off { opacity: 0; }
+.sbk { position: absolute; height: 78px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font: 500 34px/1 "Outfit", sans-serif;
+  background: rgba(255, 255, 255, .08); border: 1.5px solid rgba(255, 255, 255, .13); }
+.sbk.wide { font-size: 25px; }
+.sbk.sel { color: #06251d; font-weight: 600; background: none; border-color: transparent; }
+.sbk.hit { animation: keyhit .22s ease-out; }
+@keyframes keyhit { 40% { transform: scale(.86); } }
+#sbhint { position: absolute; left: 64px; bottom: 58px; font-size: 20px; color: var(--dim); }
+#sbres { position: absolute; left: 1010px; right: 64px; top: 214px; bottom: 50px; overflow: hidden; }
+#sbres .wxh { margin: 0 0 14px 4px; }
+#sbres .sbr + .wxh { margin-top: 26px; }
+.sbr { display: flex; align-items: center; gap: 22px; min-height: 84px; padding: 0 22px 0 14px; margin-bottom: 10px; border-radius: 26px;
+  background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .11); }
+.sbr.sel { background: rgba(170, 255, 226, .24); border-color: rgba(200, 255, 236, .9); box-shadow: 0 0 30px rgba(130, 255, 210, .28); }
+.sbr.press { background: rgba(170, 255, 226, .5); }
+.sbt { min-width: 0; }
+.sbt b { display: block; font: 600 27px/1.25 "Outfit", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sbt span { font-size: 18px; color: var(--dim); }
+.sbr .tile.mini { width: 112px; height: 62px; border-radius: 16px; flex: none; }
+.sbr .tile.mini .nm, .sbr .tile.mini .sheen { display: none; }
+.sbr .tile.mini .face { bottom: 0; }
+.sbr .tile.mini .appico { width: 40px; height: 40px; border-radius: 10px; }
+body.resina .sbr .tile.card.mini { box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .7), inset 0 0 12px 2px rgba(0, 0, 0, .3); }
+body.resina .sbr .tile.card.mini .logo { -webkit-box-reflect: unset; }
+.sbtip { font-size: 25px; line-height: 1.45; color: var(--dim); padding: 4px; }

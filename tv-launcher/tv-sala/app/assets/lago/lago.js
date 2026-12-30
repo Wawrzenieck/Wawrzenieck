@@ -377,7 +377,8 @@ function activate() {
   if (zone === "top") {
     var act = cur.dataset.act;
     if (act === "weather") { setTimeout(function () { Clima.open(lastWx, cur); }, 170); return; }
-    later(function () { if (act === "search") bridge.openUri("", "search"); else bridge.open("set-tv"); });
+    if (act === "search") { setTimeout(Busca.open, 170); return; }
+    later(function () { bridge.open("set-tv"); });
     return;
   }
   var it = cur.item;
@@ -396,6 +397,7 @@ document.addEventListener("keydown", function (e) {
     e.preventDefault();
     return;
   }
+  if (Busca.isOpen()) { if (Busca.key(e)) e.preventDefault(); return; }
   if (d) move(d[0], d[1]);
   else if (e.key === "Enter") { if (!e.repeat) activate(); }
   else if (e.key === "Escape" || e.key === "Backspace") window.onBack();
@@ -406,9 +408,10 @@ document.addEventListener("focusin", function (e) { if (e.target && e.target.blu
 
 window.onBack = function () {
   if (Clima.isOpen()) Clima.close();
+  else if (Busca.isOpen()) Busca.close();
   else if (zone === "sheet" || zone === "top") { zone = "dock"; paint(); }
 };
-window.reset = function () { Clima.close(); zone = "dock"; idx.sheet = 0; paint(); };
+window.reset = function () { Clima.close(); Busca.close(); zone = "dock"; idx.sheet = 0; paint(); };
 window.onResume = function () {
   loadItems(); renderDock(); onWeather();
   if (zone === "sheet") renderSheet();
